@@ -1,0 +1,25 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write a quiz question page with radio-button answers and a progress bar." #}
+{% extends "base.html" %}
+{% block title %}Question {{ number }} of {{ total }} - NFL Rushing Quiz{% endblock %}
+{% block content %}
+<section class="card">
+  <p class="progress-text">Question {{ number }} of {{ total }} &middot; {{ difficulty|capitalize }}</p>
+  {% include "_progress.html" %}
+  <h1 class="question">{{ question.question }}</h1>
+  {% include "_errors.html" %}
+  <form method="post" action="{{ url_for('quiz_answer') }}" novalidate>
+    <input type="hidden" name="question_id" value="{{ question.id }}">
+    <fieldset class="answers">
+      <legend class="visually-hidden">Answer choices</legend>
+      {# Each radio button submits the answer's ORIGINAL position, so the shuffle never affects grading. #}
+      {% for position, text in answers %}
+        <label class="answer">
+          <input type="radio" name="answer" value="{{ position }}">
+          <span>{{ text }}</span>
+        </label>
+      {% endfor %}
+    </fieldset>
+    <button type="submit" class="button">Submit answer</button>
+  </form>
+</section>
+{% endblock %}

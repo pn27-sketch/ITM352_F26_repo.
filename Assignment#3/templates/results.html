@@ -1,0 +1,66 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write a results page with score, counts, time, areas for improvement, topic table and recent scores." #}
+{% extends "base.html" %}
+{% block title %}Results - NFL Rushing Quiz{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Quiz complete!</h1>
+  <p class="big-score">{{ score }} / {{ max_score }} points</p>
+  <p class="progress-text">{{ difficulty|capitalize }} level</p>
+
+  <ul class="stats">
+    <li><strong>{{ correct }}</strong> correct</li>
+    <li><strong>{{ incorrect }}</strong> incorrect</li>
+    <li><strong>{{ time_text }}</strong> time taken</li>
+  </ul>
+
+  {% if not saved %}
+    <div class="error-box" role="alert"><p>Your score could not be saved to your history this time.</p></div>
+  {% endif %}
+
+  <h2>Areas for improvement</h2>
+  {% if weak_topics %}
+    <ul>
+      {% for topic in weak_topics %}
+        <li><strong>{{ topic.topic }}</strong>: {{ topic.correct }} of {{ topic.total }} correct</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Perfect round. You got every question right, so there is nothing to work on.</p>
+  {% endif %}
+
+  <h2>Score by topic</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Correct</th><th scope="col">Percent</th></tr></thead>
+      <tbody>
+        {% for topic in topics %}
+          <tr><th scope="row">{{ topic.topic }}</th><td>{{ topic.correct }} / {{ topic.total }}</td><td>{{ topic.percent }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Your recent scores</h2>
+  {% if recent is none %}
+    <p class="hint">Your score history could not be loaded right now.</p>
+  {% elif recent %}
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Date</th><th scope="col">Level</th><th scope="col">Score</th><th scope="col">Time</th></tr></thead>
+        <tbody>
+          {% for row in recent %}
+            <tr><td>{{ row.date }}</td><td>{{ row.difficulty }}</td><td>{{ row.score }}</td><td>{{ row.time }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="hint">No saved scores yet.</p>
+  {% endif %}
+
+  {% if incorrect %}
+    <a class="button" href="{{ url_for('quiz_review') }}">Review missed questions ({{ incorrect }})</a>
+  {% endif %}
+  <a class="button button-secondary" href="{{ url_for('index') }}">Play again</a>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write a friendly error page." #}
+{% extends "base.html" %}
+{% block title %}Something went wrong - NFL Rushing Quiz{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Something went wrong</h1>
+  <div class="error-box" role="alert"><p>{{ message }}</p></div>
+  <p><a href="{{ url_for('index') }}">Back to the home page</a></p>
+</section>
+{% endblock %}

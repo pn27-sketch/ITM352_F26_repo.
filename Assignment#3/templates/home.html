@@ -1,0 +1,20 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write a welcome page with three difficulty buttons showing question counts and points." #}
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Welcome, {{ username }}!</h1>
+  <p>Test your knowledge of NFL rushing records. Pick a difficulty to begin. Harder levels are worth more points.</p>
+  {% include "_errors.html" %}
+  <ul class="levels">
+    {% for level in levels %}
+      <li class="level level-{{ level.name }}">
+        <form method="post" action="{{ url_for('quiz_start') }}">
+          <h2>{{ level.name|capitalize }}</h2>
+          <p>{{ level.count }} questions &middot; {{ level.points }} point{{ 's' if level.points != 1 }} each</p>
+          <button type="submit" name="difficulty" value="{{ level.name }}" class="button">Start {{ level.name|capitalize }}</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

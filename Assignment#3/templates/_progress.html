@@ -1,0 +1,7 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write an accessible progress bar that animates from the old fill to the new one." #}
+{# Progress bar. Needs: number answered so far is percent_to; percent_from is where the fill animates from. #}
+<div class="progress" role="progressbar" aria-label="Quiz progress"
+     aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent_to }}">
+  <div class="progress-fill"
+       style="--from: {{ percent_from }}%; --to: {{ percent_to }}%; width: {{ percent_to }}%"></div>
+</div>

@@ -1,0 +1,195 @@
+/* style.css - plain CSS, no framework. Colours are CSS variables so they are easy to change.
+   AI use: drafted with Claude (Anthropic). Prompt summary: "Write plain, accessible CSS for a quiz app: forms, cards, answer buttons, green/red feedback with
+   pop and shake animations that respect reduced-motion, an animated progress bar, and result tables." */
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --text: #1c2430;
+  --muted: #5b6675;
+  --primary: #1f4e8c;
+  --primary-dark: #163a69;
+  --border: #cfd6df;
+  --error-bg: #fdecea;
+  --error-text: #8a1c14;
+  --easy: #2e7d32;
+  --medium: #b26a00;
+  --hard: #b3261e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 8px; top: 8px; background: #fff; padding: 8px; z-index: 10; }
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--primary);
+  color: #fff;
+}
+.site-header form { display: flex; gap: 12px; align-items: center; margin: 0; }
+.site-header { flex-wrap: wrap; gap: 8px 12px; }  /* on a narrow phone the name and button drop to their own row */
+.who { overflow-wrap: anywhere; }
+.brand { color: #fff; font-weight: 700; text-decoration: none; }
+
+main { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+}
+.narrow { max-width: 440px; margin: 24px auto; }
+
+h1 { margin-top: 0; font-size: 1.6rem; }
+
+label { display: block; margin-top: 16px; font-weight: 600; }
+input[type="text"], input[type="password"] {
+  width: 100%;
+  padding: 10px;
+  margin-top: 4px;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.hint { margin: 4px 0 0; color: var(--muted); font-size: 0.875rem; }
+
+.button, .button-link { font: inherit; cursor: pointer; }
+.button {
+  margin-top: 20px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+.button:hover { background: var(--primary-dark); }
+.button-link { background: none; border: 1px solid #fff; color: #fff; border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
+
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #ffb703; outline-offset: 2px; }
+
+.error-box {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid var(--error-text);
+  border-radius: 6px;
+  padding: 8px 16px;
+  margin-bottom: 8px;
+}
+.error-box ul { margin: 0; padding-left: 20px; }
+
+.levels { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.level { border: 2px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+.level h2 { margin: 0; font-size: 1.1rem; }
+.level p { margin: 4px 0 0; color: var(--muted); }
+.level-easy { border-color: var(--easy); }
+.level-medium { border-color: var(--medium); }
+.level-hard { border-color: var(--hard); }
+
+/* ---- quiz pages ---- */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.progress-text { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; }
+.question { font-size: 1.25rem; font-weight: 600; margin-top: 0; }
+
+.answers { border: none; padding: 0; margin: 16px 0 0; }
+label.answer {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 10px; padding: 12px 14px;
+  border: 2px solid var(--border); border-radius: 8px;
+  font-weight: 400; cursor: pointer;
+}
+label.answer:hover { border-color: var(--primary); }
+label.answer input { width: 20px; height: 20px; flex-shrink: 0; }
+
+a.button { display: block; text-align: center; text-decoration: none; }
+.explanation { background: var(--bg); border-radius: 6px; padding: 12px 14px; }
+.score-line { color: var(--muted); }
+.big-score { font-size: 2rem; font-weight: 700; margin: 0 0 8px; }
+.level form { margin: 0; }
+
+/* ---- progress bar (extra credit 8) ---- */
+.progress {
+  height: 12px; margin: 0 0 16px;
+  background: var(--border); border-radius: 6px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--primary); border-radius: 6px;
+  /* Starts at --from and grows to --to, so the bar visibly fills after each answer. */
+  animation: fill 0.6s ease-out;
+}
+@keyframes fill { from { width: var(--from); } to { width: var(--to); } }
+
+/* ---- green / red answer feedback (extra credit 7) ---- */
+.answer-list { list-style: none; padding: 0; margin: 16px 0; }
+.answer-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 10px; padding: 12px 14px;
+  border: 2px solid var(--border); border-radius: 8px;
+}
+.answer-row .mark { width: 1.2em; font-weight: 700; text-align: center; }
+.answer-row .tag { margin-left: auto; font-size: 0.85rem; font-weight: 600; text-align: right; }
+.answer-row.correct { border-color: var(--easy); background: #e8f5e9; }
+.answer-row.wrong { border-color: var(--hard); background: var(--error-bg); }
+.answer-row.correct .mark, .answer-row.correct .tag { color: #1b5e20; }
+.answer-row.wrong .mark, .answer-row.wrong .tag { color: var(--error-text); }
+
+.feedback-correct h1 { color: #1b5e20; }
+.feedback-wrong h1 { color: var(--error-text); }
+
+/* Pop for the correct pick, shake for the wrong pick. */
+.answer-row.correct.picked { animation: pop 0.4s ease-out; }
+.answer-row.wrong.picked { animation: shake 0.4s ease-out; }
+@keyframes pop { 0% { transform: scale(0.97); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+/* People who ask their device to reduce motion get no animation, only the colours and labels. */
+@media (prefers-reduced-motion: reduce) {
+  /* These selectors must be as specific as the animation rules above, or the animation wins. */
+  .progress-fill,
+  .answer-row.correct.picked,
+  .answer-row.wrong.picked { animation: none; }
+}
+
+/* ---- results and review ---- */
+h2 { font-size: 1.15rem; margin: 24px 0 8px; }
+.stats { list-style: none; display: flex; flex-wrap: wrap; gap: 12px; padding: 0; margin: 12px 0; }
+.stats li { flex: 1 1 110px; background: var(--bg); border-radius: 8px; padding: 10px 14px; }
+.stats strong { display: block; font-size: 1.3rem; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+thead th { color: var(--muted); font-size: 0.85rem; }
+.button-secondary { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+.button-secondary:hover { background: var(--bg); }
+.review-item { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--border); }
+.review-item .question { font-size: 1.1rem; }
+/* The review page shows past answers, so nothing should pop or shake there. */
+.review .answer-row.correct.picked,
+.review .answer-row.wrong.picked { animation: none; }
+
+/* Keep dates, scores and times on one line; on a phone use tighter cell padding. */
+.table-scroll td { white-space: nowrap; }
+@media (max-width: 480px) {
+  th, td { padding: 8px 6px; }
+  .table-scroll table { font-size: 0.9rem; }
+}

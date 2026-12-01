@@ -1,0 +1,19 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write an answer-feedback page with colour-coded answers, an explanation and a next button." #}
+{% extends "base.html" %}
+{% block title %}Answer feedback - NFL Rushing Quiz{% endblock %}
+{% block content %}
+<section class="card feedback {{ 'feedback-correct' if correct else 'feedback-wrong' }}">
+  <p class="progress-text">Question {{ number }} of {{ total }}</p>
+  {% include "_progress.html" %}
+  <h1>{{ 'Correct!' if correct else 'Not quite.' }}</h1>
+  <p class="question">{{ question.question }}</p>
+  {% include "_answer_rows.html" %}
+  <p class="explanation"><strong>Explanation:</strong> {{ question.explanation }}</p>
+  <p class="score-line">+{{ points }} point{{ 's' if points != 1 }} &middot; Score so far: {{ score }}</p>
+  {% if finished %}
+    <a class="button" href="{{ url_for('quiz_results') }}">See my results</a>
+  {% else %}
+    <a class="button" href="{{ url_for('quiz_question') }}">Next question</a>
+  {% endif %}
+</section>
+{% endblock %}

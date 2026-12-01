@@ -1,0 +1,21 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write an accessible login form that shows errors." #}
+{% extends "base.html" %}
+{% block title %}Log in - NFL Rushing Quiz{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Log in</h1>
+  {% include "_errors.html" %}
+  <form method="post" action="{{ url_for('login') }}" novalidate>
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" value="{{ username }}"
+           autocomplete="username" required>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password"
+           autocomplete="current-password" required>
+
+    <button type="submit" class="button">Log in</button>
+  </form>
+  <p>New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}

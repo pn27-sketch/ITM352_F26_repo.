@@ -1,0 +1,27 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write an accessible registration form that shows validation errors." #}
+{% extends "base.html" %}
+{% block title %}Register - NFL Rushing Quiz{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create an account</h1>
+  {% include "_errors.html" %}
+  <form method="post" action="{{ url_for('register') }}" novalidate>
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" value="{{ username }}"
+           autocomplete="username" required>
+    <p class="hint">3-20 characters: letters, numbers and underscores.</p>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password"
+           autocomplete="new-password" required>
+    <p class="hint">At least 8 characters, with a letter and a number.</p>
+
+    <label for="confirm">Confirm password</label>
+    <input id="confirm" name="confirm" type="password"
+           autocomplete="new-password" required>
+
+    <button type="submit" class="button">Register</button>
+  </form>
+  <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}

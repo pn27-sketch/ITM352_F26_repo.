@@ -1,0 +1,316 @@
+[
+  {
+    "id": "easy-1",
+    "difficulty": "easy",
+    "topic": "Career Records",
+    "question": "Who is the NFL's all-time career rushing yards leader, with 18,355 yards?",
+    "answers": [
+      {"text": "Emmitt Smith", "correct": true},
+      {"text": "Tom Brady", "correct": false},
+      {"text": "Jerry Rice", "correct": false},
+      {"text": "Peyton Manning", "correct": false}
+    ],
+    "explanation": "Emmitt Smith, who played for the Dallas Cowboys and Arizona Cardinals, finished his career with 18,355 rushing yards. Brady and Manning were quarterbacks and Rice was a wide receiver."
+  },
+  {
+    "id": "easy-2",
+    "difficulty": "easy",
+    "topic": "Single-Season Records",
+    "question": "Who holds the NFL record for most rushing yards in a single season, with 2,105 yards in 1984?",
+    "answers": [
+      {"text": "Eric Dickerson", "correct": true},
+      {"text": "Patrick Mahomes", "correct": false},
+      {"text": "Travis Kelce", "correct": false},
+      {"text": "Aaron Rodgers", "correct": false}
+    ],
+    "explanation": "Eric Dickerson of the Los Angeles Rams ran for 2,105 yards in 1984, and no one has beaten it since. Mahomes and Rodgers are quarterbacks and Kelce is a tight end."
+  },
+  {
+    "id": "easy-3",
+    "difficulty": "easy",
+    "topic": "Single-Game Records",
+    "question": "Which running back holds the NFL single-game rushing record, with 296 yards?",
+    "answers": [
+      {"text": "Adrian Peterson", "correct": true},
+      {"text": "Drew Brees", "correct": false},
+      {"text": "Rob Gronkowski", "correct": false},
+      {"text": "Larry Fitzgerald", "correct": false}
+    ],
+    "explanation": "Adrian Peterson ran for 296 yards for the Minnesota Vikings against the San Diego Chargers on November 4, 2007, as a rookie."
+  },
+  {
+    "id": "easy-4",
+    "difficulty": "easy",
+    "topic": "Single-Season Records",
+    "question": "Who scored an NFL-record 28 rushing touchdowns in the 2006 regular season?",
+    "answers": [
+      {"text": "LaDainian Tomlinson", "correct": true},
+      {"text": "Peyton Manning", "correct": false},
+      {"text": "Jerry Rice", "correct": false},
+      {"text": "Drew Brees", "correct": false}
+    ],
+    "explanation": "LaDainian Tomlinson of the San Diego Chargers scored 28 rushing touchdowns in 2006, which is still the single-season record."
+  },
+  {
+    "id": "easy-5",
+    "difficulty": "easy",
+    "topic": "2,000-Yard Club",
+    "question": "Which of these players has rushed for over 2,000 yards in a single NFL season? Pick one.",
+    "answers": [
+      {"text": "Barry Sanders", "correct": true},
+      {"text": "Patrick Mahomes", "correct": false},
+      {"text": "Terrell Davis", "correct": true},
+      {"text": "Travis Kelce", "correct": false}
+    ],
+    "explanation": "Barry Sanders ran for 2,053 yards in 1997 and Terrell Davis ran for 2,008 yards in 1998. Only running backs have reached 2,000 yards in a season."
+  },
+  {
+    "id": "easy-6",
+    "difficulty": "easy",
+    "topic": "Single-Season Records",
+    "question": "Which Minnesota Vikings running back rushed for 2,097 yards in 2012?",
+    "answers": [
+      {"text": "Adrian Peterson", "correct": true},
+      {"text": "Aaron Donald", "correct": false},
+      {"text": "J.J. Watt", "correct": false},
+      {"text": "Tom Brady", "correct": false}
+    ],
+    "explanation": "Adrian Peterson ran for 2,097 yards in 2012, only the second-highest total in NFL history. He did it the year after tearing his ACL."
+  },
+  {
+    "id": "easy-7",
+    "difficulty": "easy",
+    "topic": "Career Records",
+    "question": "Who is the NFL's all-time leader in career rushing touchdowns, with 164?",
+    "answers": [
+      {"text": "Emmitt Smith", "correct": true},
+      {"text": "Calvin Johnson", "correct": false},
+      {"text": "Josh Allen", "correct": false},
+      {"text": "Rob Gronkowski", "correct": false}
+    ],
+    "explanation": "Emmitt Smith scored 164 rushing touchdowns in his career, the most in NFL history."
+  },
+  {
+    "id": "easy-8",
+    "difficulty": "easy",
+    "topic": "2,000-Yard Club",
+    "question": "Which Tennessee Titans running back led the NFL with 2,027 rushing yards in 2020?",
+    "answers": [
+      {"text": "Derrick Henry", "correct": true},
+      {"text": "Joe Burrow", "correct": false},
+      {"text": "Justin Jefferson", "correct": false},
+      {"text": "Patrick Mahomes", "correct": false}
+    ],
+    "explanation": "Derrick Henry ran for 2,027 yards in 2020 and joined the 2,000-yard club. Burrow and Mahomes are quarterbacks and Jefferson is a wide receiver."
+  },
+
+  {
+    "id": "medium-1",
+    "difficulty": "medium",
+    "topic": "Career Records",
+    "question": "Who holds the NFL career rushing yards record, with 18,355 yards?",
+    "answers": [
+      {"text": "Walter Payton", "correct": false},
+      {"text": "Emmitt Smith", "correct": true},
+      {"text": "Barry Sanders", "correct": false},
+      {"text": "Frank Gore", "correct": false}
+    ],
+    "explanation": "Emmitt Smith passed Walter Payton's old record of 16,726 yards in 2002 and finished his career with 18,355."
+  },
+  {
+    "id": "medium-2",
+    "difficulty": "medium",
+    "topic": "Single-Season Records",
+    "question": "Who holds the NFL single-season rushing yards record, with 2,105 yards in 1984?",
+    "answers": [
+      {"text": "Eric Dickerson", "correct": true},
+      {"text": "Adrian Peterson", "correct": false},
+      {"text": "Jamal Lewis", "correct": false},
+      {"text": "Barry Sanders", "correct": false}
+    ],
+    "explanation": "Eric Dickerson ran for 2,105 yards with the Los Angeles Rams in 1984. Peterson (2,097), Lewis (2,066) and Sanders (2,053) all came close but fell short."
+  },
+  {
+    "id": "medium-3",
+    "difficulty": "medium",
+    "topic": "Single-Game Records",
+    "question": "Which running back holds the NFL single-game rushing record, with 296 yards?",
+    "answers": [
+      {"text": "Jamaal Charles", "correct": false},
+      {"text": "O.J. Simpson", "correct": false},
+      {"text": "Adrian Peterson", "correct": true},
+      {"text": "Derrick Henry", "correct": false}
+    ],
+    "explanation": "Adrian Peterson ran for 296 yards against the San Diego Chargers on November 4, 2007, breaking Jamal Lewis's record by one yard."
+  },
+  {
+    "id": "medium-4",
+    "difficulty": "medium",
+    "topic": "Single-Season Records",
+    "question": "Who scored an NFL-record 28 rushing touchdowns in the 2006 regular season?",
+    "answers": [
+      {"text": "Shaun Alexander", "correct": false},
+      {"text": "Emmitt Smith", "correct": false},
+      {"text": "LaDainian Tomlinson", "correct": true},
+      {"text": "Priest Holmes", "correct": false}
+    ],
+    "explanation": "LaDainian Tomlinson scored 28 rushing touchdowns in 2006. Shaun Alexander and Priest Holmes each had 27 in earlier seasons, and Emmitt Smith's best was 25."
+  },
+  {
+    "id": "medium-5",
+    "difficulty": "medium",
+    "topic": "2,000-Yard Club",
+    "question": "Which of these running backs has rushed for over 2,000 yards in a single NFL season? Pick one.",
+    "answers": [
+      {"text": "Barry Sanders", "correct": true},
+      {"text": "Eddie Lacy", "correct": false},
+      {"text": "Terrell Davis", "correct": true},
+      {"text": "Frank Gore", "correct": false}
+    ],
+    "explanation": "Nine running backs have reached 2,000 yards in a season, including Barry Sanders (2,053 in 1997) and Terrell Davis (2,008 in 1998). Eddie Lacy and Frank Gore never did."
+  },
+  {
+    "id": "medium-6",
+    "difficulty": "medium",
+    "topic": "Single-Season Records",
+    "question": "Which running back rushed for 2,097 yards in 2012, the second-highest single-season rushing total in NFL history?",
+    "answers": [
+      {"text": "Adrian Peterson", "correct": true},
+      {"text": "Marshawn Lynch", "correct": false},
+      {"text": "LeSean McCoy", "correct": false},
+      {"text": "Chris Johnson", "correct": false}
+    ],
+    "explanation": "Adrian Peterson ran for 2,097 yards in 2012, just 8 yards short of Eric Dickerson's record. Chris Johnson reached 2,000 in 2009, but with 2,006."
+  },
+  {
+    "id": "medium-7",
+    "difficulty": "medium",
+    "topic": "Career Records",
+    "question": "Who is the NFL's all-time leader in career rushing touchdowns?",
+    "answers": [
+      {"text": "Emmitt Smith", "correct": true},
+      {"text": "Walter Payton", "correct": false},
+      {"text": "LaDainian Tomlinson", "correct": false},
+      {"text": "Marcus Allen", "correct": false}
+    ],
+    "explanation": "Emmitt Smith holds the record with 164 career rushing touchdowns. LaDainian Tomlinson is second with 145."
+  },
+  {
+    "id": "medium-8",
+    "difficulty": "medium",
+    "topic": "2,000-Yard Club",
+    "question": "Which running back led the NFL in rushing yards in 2020 with 2,027 yards?",
+    "answers": [
+      {"text": "Derrick Henry", "correct": true},
+      {"text": "Nick Chubb", "correct": false},
+      {"text": "Dalvin Cook", "correct": false},
+      {"text": "Christian McCaffrey", "correct": false}
+    ],
+    "explanation": "Derrick Henry ran for 2,027 yards for the Tennessee Titans in 2020, becoming the eighth player to pass 2,000 yards in a season."
+  },
+
+  {
+    "id": "hard-1",
+    "difficulty": "hard",
+    "topic": "Career Records",
+    "question": "Who ranks second all-time in career rushing yards, behind Emmitt Smith?",
+    "answers": [
+      {"text": "Walter Payton", "correct": true},
+      {"text": "Frank Gore", "correct": false},
+      {"text": "Barry Sanders", "correct": false},
+      {"text": "Curtis Martin", "correct": false}
+    ],
+    "explanation": "Walter Payton retired with 16,726 rushing yards. Frank Gore finished with 16,000, Barry Sanders with 15,269 and Curtis Martin with 14,101."
+  },
+  {
+    "id": "hard-2",
+    "difficulty": "hard",
+    "topic": "Single-Season Records",
+    "question": "How many rushing yards did Eric Dickerson gain in 1984 to set the NFL single-season record?",
+    "answers": [
+      {"text": "2,105", "correct": true},
+      {"text": "2,097", "correct": false},
+      {"text": "2,066", "correct": false},
+      {"text": "2,053", "correct": false}
+    ],
+    "explanation": "Dickerson ran for 2,105 yards. The other choices are real totals: Adrian Peterson (2,097 in 2012), Jamal Lewis (2,066 in 2003) and Barry Sanders (2,053 in 1997)."
+  },
+  {
+    "id": "hard-3",
+    "difficulty": "hard",
+    "topic": "Single-Game Records",
+    "question": "Adrian Peterson broke the single-game rushing record in 2007 by one yard. Whose 295-yard record did he break?",
+    "answers": [
+      {"text": "Jamal Lewis", "correct": true},
+      {"text": "Corey Dillon", "correct": false},
+      {"text": "Walter Payton", "correct": false},
+      {"text": "O.J. Simpson", "correct": false}
+    ],
+    "explanation": "Jamal Lewis ran for 295 yards against the Browns in 2003. Before him, Corey Dillon held the record with 278 in 2000, Walter Payton had 275 in 1977 and O.J. Simpson had 273 in 1976."
+  },
+  {
+    "id": "hard-4",
+    "difficulty": "hard",
+    "topic": "Single-Season Records",
+    "question": "How many rushing touchdowns did LaDainian Tomlinson score in his record 2006 season?",
+    "answers": [
+      {"text": "28", "correct": true},
+      {"text": "31", "correct": false},
+      {"text": "27", "correct": false},
+      {"text": "25", "correct": false}
+    ],
+    "explanation": "Tomlinson scored 28 rushing touchdowns. His 31 was his total touchdowns (28 rushing plus 3 receiving). 27 is what Priest Holmes (2003) and Shaun Alexander (2005) each had, and 25 was Emmitt Smith's best in 1995."
+  },
+  {
+    "id": "hard-5",
+    "difficulty": "hard",
+    "topic": "2,000-Yard Club",
+    "question": "Which of these running backs has rushed for over 2,000 yards in a single NFL season? Pick one.",
+    "answers": [
+      {"text": "Jamal Lewis", "correct": true},
+      {"text": "Emmitt Smith", "correct": false},
+      {"text": "Chris Johnson", "correct": true},
+      {"text": "Jim Brown", "correct": false}
+    ],
+    "explanation": "Jamal Lewis ran for 2,066 yards in 2003 and Chris Johnson for 2,006 in 2009. Emmitt Smith's best season was 1,773 yards and Jim Brown's was 1,863."
+  },
+  {
+    "id": "hard-6",
+    "difficulty": "hard",
+    "topic": "Single-Season Records",
+    "question": "In 2012, how many yards short of Eric Dickerson's single-season record did Adrian Peterson finish?",
+    "answers": [
+      {"text": "8 yards", "correct": true},
+      {"text": "18 yards", "correct": false},
+      {"text": "28 yards", "correct": false},
+      {"text": "58 yards", "correct": false}
+    ],
+    "explanation": "Peterson finished with 2,097 yards and Dickerson's record is 2,105, so he missed it by 8 yards."
+  },
+  {
+    "id": "hard-7",
+    "difficulty": "hard",
+    "topic": "Career Records",
+    "question": "Who ranks second all-time in career rushing touchdowns, with 145, behind Emmitt Smith's 164?",
+    "answers": [
+      {"text": "LaDainian Tomlinson", "correct": true},
+      {"text": "Marcus Allen", "correct": false},
+      {"text": "Adrian Peterson", "correct": false},
+      {"text": "Walter Payton", "correct": false}
+    ],
+    "explanation": "LaDainian Tomlinson finished with 145 career rushing touchdowns. Marcus Allen had 123, Adrian Peterson had 120 and Walter Payton had 110."
+  },
+  {
+    "id": "hard-8",
+    "difficulty": "hard",
+    "topic": "2,000-Yard Club",
+    "question": "Derrick Henry's 2,027-yard season in 2020 made the Titans the first franchise with two 2,000-yard rushers. Who was the other?",
+    "answers": [
+      {"text": "Chris Johnson", "correct": true},
+      {"text": "Eddie George", "correct": false},
+      {"text": "Earl Campbell", "correct": false},
+      {"text": "LenDale White", "correct": false}
+    ],
+    "explanation": "Chris Johnson ran for 2,006 yards in 2009. Earl Campbell came closest of the other Titans/Oilers greats with 1,934 in 1980, and Eddie George and LenDale White never reached 2,000."
+  }
+]

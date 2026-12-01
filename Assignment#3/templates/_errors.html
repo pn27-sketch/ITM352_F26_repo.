@@ -1,0 +1,9 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write a reusable accessible error box." #}
+{# Shared error box. role="alert" makes screen readers announce it. #}
+{% if errors %}
+  <div class="error-box" role="alert">
+    <ul>
+      {% for message in errors %}<li>{{ message }}</li>{% endfor %}
+    </ul>
+  </div>
+{% endif %}

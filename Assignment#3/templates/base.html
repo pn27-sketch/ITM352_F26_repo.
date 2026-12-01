@@ -1,0 +1,25 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write the shared page layout with a header, skip link and a log-out button." #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NFL Rushing Quiz{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}">NFL Rushing Quiz</a>
+    {% if session.get('username') %}
+      <form method="post" action="{{ url_for('logout') }}">
+        <span class="who">{{ session['username'] }}</span>
+        <button type="submit" class="button-link">Log out</button>
+      </form>
+    {% endif %}
+  </header>
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

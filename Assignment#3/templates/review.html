@@ -1,0 +1,23 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write a review page listing missed questions with explanations." #}
+{% extends "base.html" %}
+{% block title %}Review - NFL Rushing Quiz{% endblock %}
+{% block content %}
+<section class="card review">
+  <h1>Review missed questions</h1>
+  <p class="progress-text">{{ difficulty|capitalize }} level &middot; {{ missed|length }} of {{ total }} missed</p>
+  {% if missed %}
+    {% for item in missed %}
+      <article class="review-item">
+        <h2 class="question">Question {{ item.number }}: {{ item.question.question }}</h2>
+        {% set rows = item.rows %}
+        {% include "_answer_rows.html" %}
+        <p class="explanation"><strong>Explanation:</strong> {{ item.question.explanation }}</p>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>You did not miss any questions, so there is nothing to review.</p>
+  {% endif %}
+  <a class="button" href="{{ url_for('quiz_results') }}">Back to results</a>
+  <a class="button button-secondary" href="{{ url_for('index') }}">Play again</a>
+</section>
+{% endblock %}

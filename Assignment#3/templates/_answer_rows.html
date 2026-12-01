@@ -1,0 +1,11 @@
+{# AI use: drafted with Claude (Anthropic). Prompt summary: "Write a list of answers coloured green or red, with text labels so colour is not the only signal." #}
+{# Shared list of answers coloured green/red. The label repeats the meaning in words. #}
+<ul class="answer-list">
+  {% for row in rows %}
+    <li class="answer-row {{ row.status }}{{ ' picked' if row.picked }}">
+      <span class="mark" aria-hidden="true">{{ '✓' if row.status == 'correct' else ('✗' if row.status == 'wrong' else '') }}</span>
+      <span class="answer-text">{{ row.text }}</span>
+      {% if row.label %}<span class="tag">{{ row.label }}</span>{% endif %}
+    </li>
+  {% endfor %}
+</ul>
