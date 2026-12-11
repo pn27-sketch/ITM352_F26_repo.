@@ -1,0 +1,113 @@
+{
+ "success": true,
+ "data": [
+  {
+   "entityType": "cs2_match",
+   "id": "cs2-match-2399854",
+   "eventName": "BLAST Rivals 2026 Season 2",
+   "startsAt": "2026-11-11T09:30:00.000Z",
+   "bestOf": 3,
+   "status": "completed",
+   "team1Name": "MOUZ",
+   "team2Name": "G2",
+   "team1Score": 1,
+   "team2Score": 2,
+   "maps": [
+    {
+     "mapNumber": 1,
+     "mapName": "Nuke",
+     "status": "completed",
+     "resultType": "played",
+     "isForfeit": false,
+     "team1Score": 13,
+     "team2Score": 7
+    },
+    {
+     "mapNumber": 2,
+     "mapName": "Ancient",
+     "status": "completed",
+     "resultType": "played",
+     "isForfeit": false,
+     "team1Score": 14,
+     "team2Score": 16
+    },
+    {
+     "mapNumber": 3,
+     "mapName": "Mirage",
+     "status": "map_not_played",
+     "resultType": "played",
+     "isForfeit": false,
+     "team1Score": null,
+     "team2Score": null
+    }
+   ]
+  },
+  {
+   "entityType": "cs2_match",
+   "id": "cs2-match-2400331",
+   "eventName": "NODWIN Clutch Series 14",
+   "startsAt": "2026-11-11T09:00:00.000Z",
+   "bestOf": 3,
+   "status": "completed",
+   "team1Name": "ex-UPGRADE",
+   "team2Name": "Butterfly",
+   "team1Score": 0,
+   "team2Score": 2
+  },
+  {
+   "entityType": "cs2_match",
+   "id": "cs2-match-2400500",
+   "eventName": "Some Cup",
+   "startsAt": "2026-11-10T09:00:00.000Z",
+   "bestOf": 3,
+   "status": "completed",
+   "team1Name": "MOUZ",
+   "team2Name": "Forfeiters",
+   "team1Score": 2,
+   "team2Score": 0,
+   "maps": [
+    {
+     "mapNumber": 1,
+     "mapName": "Dust2",
+     "status": "completed",
+     "resultType": "forfeit",
+     "isForfeit": true,
+     "team1Score": 13,
+     "team2Score": 0
+    },
+    {
+     "mapNumber": 2,
+     "mapName": "Cache",
+     "status": "completed",
+     "resultType": "played",
+     "isForfeit": false,
+     "score": {
+      "team1": 13,
+      "team2": 9
+     }
+    },
+    {
+     "mapNumber": 3,
+     "mapName": "Train",
+     "status": "completed",
+     "resultType": "played",
+     "isForfeit": false,
+     "team1Score": 13,
+     "team2Score": 5
+    }
+   ]
+  },
+  {
+   "entityType": "cs2_match",
+   "id": "cs2-match-2400600",
+   "status": "upcoming",
+   "team1Name": "A",
+   "team2Name": "B"
+  }
+ ],
+ "meta": {
+  "count": 4,
+  "page": 1,
+  "hasNext": false
+ }
+}

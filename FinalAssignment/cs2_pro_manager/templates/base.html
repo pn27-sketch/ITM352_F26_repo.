@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CS2 Pro Manager{% endblock %} | CS2 Pro Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body class="{{ 'has-shell' if current_user else 'anon' }}">
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-scout" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+  <symbol id="i-impact" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-teams" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.9.2 4.8 2.2 4.8 5"/></symbol>
+  <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18.2v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+{% if current_user %}
+<div class="shell">
+  <aside class="side">
+    <div class="side-top">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark"><svg class="icon"><use href="#i-scout"/></svg></span>CS2 Pro Manager</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+    </div>
+    <div class="side-menu" id="side-menu">
+      <p class="nav-group">Analyze</p>
+      <nav class="nav" aria-label="Analysis">
+        <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}"><svg class="icon"><use href="#i-overview"/></svg>Overview</a>
+        <a href="{{ url_for('scout') }}" class="{{ 'active' if request.endpoint == 'scout' }}"><svg class="icon"><use href="#i-scout"/></svg>Scout an opponent</a>
+        <a href="{{ url_for('impact') }}" class="{{ 'active' if request.endpoint == 'impact' }}"><svg class="icon"><use href="#i-impact"/></svg>Roster impact</a>
+        <a href="{{ url_for('team') }}" class="{{ 'active' if request.endpoint == 'team' }}"><svg class="icon"><use href="#i-teams"/></svg>Teams</a>
+      </nav>
+      <p class="nav-group">Manage</p>
+      <nav class="nav" aria-label="Management">
+        <a href="{{ url_for('data') }}" class="{{ 'active' if request.endpoint == 'data' }}"><svg class="icon"><use href="#i-data"/></svg>Data and imports</a>
+      </nav>
+    </div>
+    <div class="user">
+      <span class="avatar" aria-hidden="true">{{ current_user.username[:1] }}</span>
+      <div class="who"><div class="name">{{ current_user.username }}</div><div class="role">{{ current_user.role|capitalize }}</div></div>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="icon-btn" data-no-busy title="Log out" aria-label="Log out"><svg class="icon"><use href="#i-logout"/></svg></button>
+      </form>
+    </div>
+  </aside>
+  <main id="main" class="content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+<main id="main" class="auth">
+  {% block auth %}<div class="auth-panel"><div class="auth-card">{{ self.content() }}</div></div>{% endblock %}
+</main>
+{% endif %}
+</body>
+</html>

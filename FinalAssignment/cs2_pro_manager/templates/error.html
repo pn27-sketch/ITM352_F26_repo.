@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Problem{% endblock %}
+{% block content %}
+<div class="card empty">
+  {{ icon('alert') }}
+  <h2>{{ message }}</h2>
+  <p class="muted">Error code {{ code }} (HTTP {{ status }}).</p>
+  <a class="btn primary" href="{{ url_for('index') }}">Return to the start</a>
+</div>
+{% endblock %}

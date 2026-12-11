@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import select_team, csrf, stat_row, stat_head, flags, chip, stat, icon, page_head %}
+{% block title %}Roster impact{% endblock %}
+{% block content %}
+{% call page_head('Roster impact', 'Did a roster change actually move a team\'s results?') %}{% endcall %}
+
+<form method="get" class="card">
+  <div class="form-row">
+    <label class="field grow">Team {{ select_team('team', teams, team_name or '', 'Team') }}</label>
+    <button class="btn">Show roster changes</button>
+  </div>
+</form>
+
+{% if team_name and not result %}
+  <section class="card flush">
+    <div class="card-head"><div><h2>Recorded changes for {{ team_name }}</h2><p class="hint">Choose a change to compare the team before and after it.</p></div></div>
+    {% if changes %}
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Date</th><th>In</th><th>Out</th><th></th></tr></thead>
+      <tbody>{% for c in changes %}<tr><td>{{ c.day }}</td><td>{{ c.players_in or 'none recorded' }}</td><td>{{ c.players_out or 'none recorded' }}</td>
+        <td class="r"><a class="btn small" href="{{ url_for('impact', team=team_name, date=c.day) }}">Compare before and after</a></td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="hint pad-card">No roster changes are recorded for {{ team_name }}. Add some on the <a href="{{ url_for('data') }}">Data page</a>.</p>{% endif %}
+  </section>
+{% endif %}
+
+{% if result %}
+  <div class="crumbs"><a href="{{ url_for('impact', team=result.team) }}">{{ result.team }}</a> / change on {{ result.change_date }}</div>
+  <section class="verdict {{ result.verdict|replace(' ', '-') }}">
+    <div>{{ chip(result.verdict) }}</div>
+    <div><strong>{{ result.team }}, roster change on {{ result.change_date }}</strong>
+      <p>In: {{ result.players_in or 'none recorded' }}. Out: {{ result.players_out or 'none recorded' }}.</p>
+      <p>{{ result.advice }}</p></div>
+  </section>
+  {{ flags(result.flags) }}
+
+  <div class="stats">
+    {{ stat('Before the change', result.before.win_rate_pct|pct, result.before.wins ~ ' of ' ~ result.before.n ~ ' maps', 'before') }}
+    {{ stat('After the change', result.after.win_rate_pct|pct, result.after.wins ~ ' of ' ~ result.after.n ~ ' maps', 'after') }}
+    {{ stat('Win rate change', (result.delta_win_rate_pct|signed(1)) ~ ' pts' if result.delta_win_rate_pct is not none else 'n/a',
+            'Percentage points, after minus before' if result.delta_win_rate_pct is not none else '') }}
+    {% if result.p_value is not none and result.verdict != 'insufficient data' %}{{ stat('Two-sided p-value', '%.3f'|format(result.p_value), 'Lower means less likely to be chance') }}{% endif %}
+  </div>
+
+  <section class="card">
+    <div class="card-head"><div><h2>Form around the change</h2><p class="hint">Rolling win rate over the last 10 maps. Amber is before the change, blue is after.</p></div></div>
+    <figure><img alt="Rolling win rate before and after the roster change" src="data:image/png;base64,{{ charts.timeline }}"></figure>
+  </section>
+
+  <div class="grid-2 impact-grid">
+    <section class="card">
+      <div class="card-head"><div><h2>Before and after</h2><p class="hint">Bars show win rate, whiskers show the 95% interval.</p></div></div>
+      <figure><img alt="Before and after win rates with 95 percent intervals" src="data:image/png;base64,{{ charts.bars }}"></figure>
+    </section>
+    <section class="card flush">
+      <div class="card-head"><div><h2>Details</h2><p class="hint">Each side uses up to {{ result.window_maps }} maps.</p></div></div>
+      <div class="table-wrap"><table class="data">{{ stat_head() }}<tbody>{{ stat_row('Before', result.before) }}{{ stat_row('After', result.after) }}</tbody></table></div>
+      <form method="get" class="form-row pad-card">
+        <input type="hidden" name="team" value="{{ result.team }}"><input type="hidden" name="date" value="{{ result.change_date }}">
+        <label class="field">Maps per side <input type="number" name="window" min="5" max="100" value="{{ window }}"></label>
+        <button class="btn">Recompare</button>
+      </form>
+    </section>
+  </div>
+
+  <form method="post" action="{{ url_for('make_report') }}" class="actions" data-busy="Writing report...">
+    {{ csrf() }}
+    <input type="hidden" name="kind" value="impact"><input type="hidden" name="team" value="{{ result.team }}">
+    <input type="hidden" name="date" value="{{ result.change_date }}"><input type="hidden" name="window" value="{{ window }}">
+    <button class="btn primary">{{ icon('shield') }} Write a verified report</button>
+    {% if ai_available %}<label class="check"><input type="checkbox" name="use_ai" value="yes"> Use the AI writer</label>{% endif %}
+  </form>
+{% endif %}
+{% endblock %}

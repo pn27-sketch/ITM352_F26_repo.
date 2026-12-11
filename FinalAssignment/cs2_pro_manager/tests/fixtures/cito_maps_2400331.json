@@ -1,0 +1,4 @@
+{"success": true,
+ "data": [
+  {"id": "cs2-match-2400331-map-1", "matchId": "cs2-match-2400331", "mapNumber": 1, "mapName": "Inferno", "status": "completed", "team1Score": 9, "team2Score": 13, "winnerTeamId": "cs2-team-13908"},
+  {"id": "cs2-match-2400331-map-2", "matchId": "cs2-match-2400331", "mapNumber": 2, "mapName": "Overpass", "status": "completed", "team1Score": 11, "team2Score": 13, "winnerTeamId": "cs2-team-13908"}]}

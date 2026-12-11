@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import select_team, csrf, stat_row, stat_head, flags, icon, page_head %}
+{% block title %}Scout an opponent{% endblock %}
+{% block content %}
+{% call page_head('Scout an opponent', 'Compare two teams and get a map pick and ban suggestion.') %}{% endcall %}
+
+<form method="get" class="card">
+  <div class="form-row">
+    <label class="field grow">Our team {{ select_team('team_a', teams, team_a or teams[0], 'Our team') }}</label>
+    <label class="field grow">Opponent {{ select_team('team_b', teams, team_b or (teams[1] if teams|length > 1 else ''), 'Opponent') }}</label>
+    <label class="field grow">Data used
+      <select name="scope" aria-label="Data used">
+        <option value="latest" {{ 'selected' if scope == 'latest' }}>Since each team's latest roster change</option>
+        <option value="all" {{ 'selected' if scope == 'all' }}>All maps</option>
+      </select></label>
+    <button class="btn primary">Scout</button>
+  </div>
+</form>
+
+{% if result %}
+  {{ flags(result.flags) }}
+
+  <section class="card">
+    <div class="card-head"><div><h2>Map veto suggestion for {{ result.team_a }}</h2>
+      <p class="hint">Against {{ result.team_b }}, using {{ 'maps since each team\'s latest roster change' if scope == 'latest' else 'all maps' }}.</p></div></div>
+    <div class="decision">
+      <div class="col pick"><span class="label"><strong>Pick:</strong> maps where you have the edge</span>
+        <div class="maps">{% for m in result.recommended_picks %}<span class="pill pick">{{ m }}</span>{% else %}<span class="muted">No map clearly favors us</span>{% endfor %}</div></div>
+      <div class="col ban"><span class="label"><strong>Ban:</strong> maps where they have the edge</span>
+        <div class="maps">{% for m in result.recommended_bans %}<span class="pill ban">{{ m }}</span>{% else %}<span class="muted">No map clearly favors them</span>{% endfor %}</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>Edge by map</h2><p class="hint">Bars to the right favor {{ result.team_a }}. Hatched bars rest on fewer than {{ result.map_min_sample }} maps for one team and are guesses.</p></div></div>
+    <figure><img alt="Per-map edge between {{ result.team_a }} and {{ result.team_b }}" src="data:image/png;base64,{{ chart }}"></figure>
+  </section>
+
+  <section class="card flush">
+    <div class="card-head"><div><h2>Form{% if scope == 'latest' %} since each team's latest roster change{% endif %}</h2></div></div>
+    <div class="table-wrap"><table class="data">{{ stat_head() }}<tbody>
+      {{ stat_row(result.team_a ~ (' (since ' ~ result.a_form.since ~ ')' if result.a_form.since else ''), result.a_form) }}
+      {{ stat_row(result.team_b ~ (' (since ' ~ result.b_form.since ~ ')' if result.b_form.since else ''), result.b_form) }}
+    </tbody></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Head to head</h2></div>
+    {% if result.head_to_head.n %}
+      <p>{{ result.team_a }} has won {{ result.head_to_head.wins_a }} of {{ result.head_to_head.n }} maps against {{ result.team_b }}. The last was on {{ result.head_to_head.last_played }}.</p>
+    {% else %}<p class="muted">These teams have no recorded maps against each other.</p>{% endif %}
+  </section>
+
+  <section class="card flush">
+    <div class="card-head"><div><h2>Map by map</h2></div></div>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Map</th><th class="r">{{ result.team_a }}</th><th class="r">{{ result.team_b }}</th><th class="r">Edge (points)</th></tr></thead>
+      <tbody>{% for e in result.map_edges %}<tr><th scope="row">{{ e.map }}</th>
+        <td class="r">{{ e.a_win_rate_pct|pct }} <span class="muted">({{ e.a_n }} maps)</span></td>
+        <td class="r">{{ e.b_win_rate_pct|pct }} <span class="muted">({{ e.b_n }} maps)</span></td>
+        <td class="r">{{ e.edge_pts|signed(1) }}{% if e.low_sample %} <span class="pill off">thin data</span>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+
+  <form method="post" action="{{ url_for('make_report') }}" class="actions" data-busy="Writing report...">
+    {{ csrf() }}
+    <input type="hidden" name="kind" value="scout"><input type="hidden" name="team_a" value="{{ result.team_a }}">
+    <input type="hidden" name="team_b" value="{{ result.team_b }}"><input type="hidden" name="scope" value="{{ scope }}">
+    <button class="btn primary">{{ icon('shield') }} Write a verified report</button>
+    {% if ai_available %}<label class="check"><input type="checkbox" name="use_ai" value="yes"> Use the AI writer</label>{% endif %}
+  </form>
+{% endif %}
+{% endblock %}

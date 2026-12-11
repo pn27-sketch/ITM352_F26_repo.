@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import select_team, icon, page_head, stat %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+{% call page_head('Overview', 'Prepare for your next match and check whether roster changes made a difference.') %}{% endcall %}
+
+{% if counts.maps == 0 %}
+  <div class="card empty">
+    {{ icon('data') }}
+    <h2>No match data yet</h2>
+    {% if current_user.role == 'admin' %}
+    <p>Pull pro matches and roster changes from the Cito API, or import your own CSV files, to start scouting.</p>
+    <a class="btn primary" href="{{ url_for('data') }}">Add data</a>
+    {% else %}
+    <p>An admin needs to load data before there is anything to scout.</p>
+    {% endif %}
+  </div>
+{% else %}
+  <form method="get" action="{{ url_for('scout') }}" class="card">
+    <div class="card-head"><div><h2>Scout your next opponent</h2><p class="hint">Uses only the maps each team has played since its latest roster change, so an old lineup's results do not mislead the veto.</p></div></div>
+    <div class="form-row">
+      <label class="field grow">Your team {{ select_team('team_a', teams, teams[0], 'Your team') }}</label>
+      <label class="field grow">Opponent {{ select_team('team_b', teams, teams[1] if teams|length > 1 else teams[0], 'Opponent') }}</label>
+      <button class="btn primary">Scout this opponent {{ icon('arrow') }}</button>
+    </div>
+  </form>
+
+  <div class="stats">
+    {{ stat('Maps recorded', '{:,}'.format(counts.maps), 'Finished maps with scores') }}
+    {{ stat('Teams', '{:,}'.format(counts.teams)) }}
+    {{ stat('Roster changes', '{:,}'.format(counts.roster_changes), 'Signings and departures') }}
+    {{ stat('Latest match', counts.last_date, 'Earliest: ' ~ counts.first_date) }}
+  </div>
+
+  <div class="grid-2">
+    <section class="card flush">
+      <div class="card-head"><div><h2>Latest roster changes</h2><p class="hint">Select a team to check whether its change helped.</p></div></div>
+      {% if recent_changes %}
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Team</th><th>Date</th><th>In</th><th>Out</th></tr></thead>
+        <tbody>{% for c in recent_changes %}
+          <tr><th scope="row"><a href="{{ url_for('impact', team=c.team, date=c.changed_on) }}">{{ c.team }}</a></th><td>{{ c.changed_on }}</td><td>{{ c.player_in or 'none recorded' }}</td><td>{{ c.player_out or 'none recorded' }}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="hint pad-card">No roster changes recorded yet. Add them from the Data page.</p>{% endif %}
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Go to</h2></div>
+      <div class="stack wide">
+        <a class="btn" href="{{ url_for('impact') }}">{{ icon('impact') }} Check a roster change</a>
+        <a class="btn" href="{{ url_for('team') }}">{{ icon('teams') }} Browse teams</a>
+        <a class="btn" href="{{ url_for('data') }}">{{ icon('data') }} Manage data</a>
+      </div>
+    </section>
+  </div>
+{% endif %}
+{% endblock %}

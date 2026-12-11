@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, alert %}
+{% block title %}Log in{% endblock %}
+{% block content %}{% endblock %}
+{% block auth %}
+<section class="auth-brand">
+  <a class="brand" href="{{ url_for('login') }}"><span class="brand-mark"><svg class="icon"><use href="#i-scout"/></svg></span>CS2 Pro Manager</a>
+  <div>
+    <h2>Scout smarter. Trust the numbers.</h2>
+    <p>Match preparation for Counter-Strike 2 team managers.</p>
+    <ul class="points">
+      <li>{{ icon('impact') }}<span>See whether a roster swap really changed a team's results, with honest limits for small samples.</span></li>
+      <li>{{ icon('scout') }}<span>Get map pick and ban suggestions based on how each team plays with its current lineup.</span></li>
+      <li>{{ icon('shield') }}<span>Read written reports where every number is checked against the data.</span></li>
+    </ul>
+  </div>
+  <small>Access is by invitation. Ask an admin for an account.</small>
+</section>
+<section class="auth-panel">
+  <div class="auth-card">
+    <h1>Log in</h1>
+    <p class="muted">Welcome back. Enter your details to continue.</p>
+    {% if error %}{{ alert('error', error) }}{% endif %}
+    <form method="post" action="{{ url_for('login') }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label class="field">Username <input name="username" value="{{ username }}" autocomplete="username" maxlength="64" required {{ 'autofocus' if not error }}></label>
+      <label class="field">Password <input type="password" name="password" autocomplete="current-password" maxlength="129" required {{ 'autofocus' if error }}></label>
+      <button class="btn primary">Log in</button>
+    </form>
+    {% if no_users %}
+    <div class="alert info"><svg class="icon"><use href="#i-info"/></svg><div>
+      <p><strong>No accounts exist yet.</strong> Accounts are created from the terminal, not from this page. In the project folder, run:</p>
+      <p><code>python manage.py create-user yourname --role admin</code></p>
+      <p>Then come back and log in.</p></div></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

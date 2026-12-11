@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, stat_row, stat_head, icon, page_head %}
+{% block title %}{{ detail.name if detail else 'Teams' }}{% endblock %}
+{% block content %}
+{% if detail %}
+  <div class="crumbs"><a href="{{ url_for('team') }}">Teams</a> / {{ detail.name }}</div>
+  {% call page_head(detail.name, ('Latest roster change on ' ~ detail.last_change ~ '.') if detail.last_change else 'No roster changes recorded.') %}
+  {% endcall %}
+  <div class="stats">
+    {{ stat('Maps played', '{:,}'.format(detail.all.n)) }}
+    {{ stat('Win rate, all maps', detail.all.win_rate_pct|pct, detail.all.ci_low_pct|pct ~ ' to ' ~ detail.all.ci_high_pct|pct ~ ' (95%)') }}
+    {% if detail.last_change %}{{ stat('Win rate since latest change', detail.since.win_rate_pct|pct, detail.since.wins ~ ' of ' ~ detail.since.n ~ ' maps', 'after') }}{% endif %}
+    {{ stat('Roster changes', detail.changes|length) }}
+  </div>
+  <section class="card">
+    <div class="card-head"><div><h2>Recent form</h2><p class="hint">Rolling win rate over the last 10 maps. Dotted lines mark roster changes.</p></div></div>
+    <figure><img alt="Rolling win rate for {{ detail.name }} with roster changes marked" src="data:image/png;base64,{{ detail.chart }}"></figure>
+  </section>
+  <div class="grid-2 even">
+    <section class="card flush">
+      <div class="card-head"><div><h2>Roster changes</h2></div></div>
+      {% if detail.changes %}
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Date</th><th>In</th><th>Out</th><th></th></tr></thead>
+        <tbody>{% for c in detail.changes %}<tr><td>{{ c.day }}</td><td>{{ c.players_in or 'none recorded' }}</td><td>{{ c.players_out or 'none recorded' }}</td>
+          <td class="r"><a href="{{ url_for('impact', team=detail.name, date=c.day) }}">Check impact</a></td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="hint pad-card">No roster changes are recorded for this team. Add them on the Data page.</p>{% endif %}
+    </section>
+    <section class="card flush">
+      <div class="card-head"><div><h2>Map record{% if detail.last_change %} since the latest change{% endif %}</h2></div></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Map</th><th class="r">Maps</th><th class="r">Wins</th><th class="r">Win rate</th></tr></thead>
+        <tbody>{% for m in detail.maps %}<tr><th scope="row">{{ m.map_name }}</th><td class="r">{{ m.n }}</td><td class="r">{{ m.wins }}</td><td class="r">{{ m.win_rate_pct|pct }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+  </div>
+{% else %}
+  {% call page_head('Teams', 'Every team in your database. Select one for its form, roster changes and map record.') %}{% endcall %}
+  {% if rows %}
+  <section class="card flush">
+    <div class="card-head"><label class="field filter">Find a team <input type="text" data-filter="#teams-table" placeholder="Type a team name" autocomplete="off"></label></div>
+    <div class="table-wrap"><table class="data" id="teams-table">
+      <thead><tr><th>Team</th><th class="r">Maps</th><th class="r">Win rate</th><th class="r">Latest roster change</th></tr></thead>
+      <tbody>{% for r in rows %}<tr><th scope="row"><a href="{{ url_for('team', name=r.team) }}">{{ r.team }}</a></th><td class="r">{{ r.n }}</td>
+        <td class="r">{{ r.win_rate_pct|pct }}{% if r.win_rate_pct is not none %}<progress class="bar" value="{{ r.win_rate_pct|round|int }}" max="100" aria-hidden="true"></progress>{% endif %}</td>
+        <td class="r">{{ r.last_change or 'none recorded' }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% else %}
+  <div class="card empty">{{ icon('teams') }}<h2>No teams yet</h2><p>Load or import data first.</p><a class="btn primary" href="{{ url_for('data') }}">Go to Data</a></div>
+  {% endif %}
+{% endif %}
+{% endblock %}

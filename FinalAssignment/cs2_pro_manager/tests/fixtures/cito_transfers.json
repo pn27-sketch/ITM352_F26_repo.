@@ -1,0 +1,8 @@
+{"success": true,
+ "data": {"entityType": "cs2_player_transfers", "dataAvailable": true,
+  "transfers": [
+   {"playerName": "DAN9ARMATURA", "fromTeamName": "UPGRADE", "fromTeamIsNoTeam": false, "toTeamName": "No team", "toTeamIsNoTeam": true, "status": "left", "transferDate": "2026-11-09T23:00:00.000Z"},
+   {"playerName": "excien", "fromTeamName": "No team", "fromTeamIsNoTeam": true, "toTeamName": "Diamant", "toTeamIsNoTeam": false, "status": "joined", "transferDate": "2026-11-11T12:44:24.143Z"},
+   {"playerName": "synyx", "fromTeamName": "Butterfly", "fromTeamIsNoTeam": false, "toTeamName": "ex-UPGRADE", "toTeamIsNoTeam": false, "status": "joined", "transferDate": "2026-11-11T11:35:23.081Z"},
+   {"playerName": "undated", "fromTeamName": "X", "fromTeamIsNoTeam": false, "toTeamName": "Y", "toTeamIsNoTeam": false, "transferDate": null}]},
+ "meta": {"count": 4, "page": 1, "hasNext": false}}

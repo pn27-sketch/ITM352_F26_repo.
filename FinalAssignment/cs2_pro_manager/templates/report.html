@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, alert, page_head %}
+{% block title %}Report{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{{ back }}">Back to the analysis</a></div>
+{% call page_head('Verified report', 'Every number below is checked against the computed statistics.') %}
+  <button class="btn" type="button" data-copy="#report-text" data-no-busy>{{ icon('copy') }} Copy report</button>
+{% endcall %}
+
+<div class="meta-row">
+  <span class="pill">{{ icon('shield') }} Written by: {{ rep.source }}</span>
+</div>
+
+<article class="card report-body" id="report-text">
+  {% for p in paragraphs %}<p>{{ p }}</p>{% endfor %}
+</article>
+
+{% if rep.verification.ok %}
+  {{ alert('ok', 'Checked ' ~ rep.verification.checked ~ ' numbers against the computed statistics. Every number matched.') }}
+{% else %}
+  {{ alert('error', 'These numbers do not appear in the computed statistics: ' ~ rep.verification.unverified|join(', ') ~ '. Do not rely on them.') }}
+{% endif %}
+{% if rep.rejected_draft %}
+  <details class="card"><summary>The AI draft that was rejected</summary>
+    <p>It used numbers that are not in the data: {{ rep.rejected_numbers|join(', ') }}.</p>
+    <blockquote>{{ rep.rejected_draft }}</blockquote></details>
+{% endif %}
+<a class="btn" href="{{ back }}">Back to the analysis</a>
+{% endblock %}

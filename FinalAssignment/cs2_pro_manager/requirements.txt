@@ -1,0 +1,10 @@
+Flask>=3.0
+pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+beautifulsoup4>=4.12
+requests>=2.31
+# Optional: only needed for the AI report writer (set ANTHROPIC_API_KEY)
+# anthropic>=0.40
+# Optional: nicer test runner (the tests also run with: python -m unittest)
+# pytest>=8

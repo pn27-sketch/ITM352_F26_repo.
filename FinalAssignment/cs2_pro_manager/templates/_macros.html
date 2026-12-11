@@ -1,0 +1,40 @@
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro select_team(name, teams, selected='', label='Team') %}
+<select name="{{ name }}" aria-label="{{ label }}" required>
+  {% for t in teams %}<option value="{{ t }}" {{ 'selected' if t == selected }}>{{ t }}</option>{% endfor %}
+</select>
+{% endmacro %}
+
+{% macro page_head(title, sub='') %}
+<header class="page-head"><div><h1>{{ title }}</h1>{% if sub %}<p class="sub">{{ sub }}</p>{% endif %}</div>{{ caller() if caller else '' }}</header>
+{% endmacro %}
+
+{% macro alert(kind, text) %}
+<div class="alert {{ kind }}" {{ 'role=alert' if kind == 'error' else '' }}>{{ icon({'info': 'info', 'warn': 'alert', 'error': 'alert', 'ok': 'check'}[kind]) }}<p>{{ text }}</p></div>
+{% endmacro %}
+
+{% macro flags(items) %}{% for f in items %}{{ alert('warn', f) }}{% endfor %}{% endmacro %}
+
+{% macro stat(label, value, note='', cls='') %}
+<div class="stat {{ cls }}"><div class="k">{{ label }}</div><div class="v">{{ value }}</div>{% if note %}<div class="d">{{ note }}</div>{% endif %}</div>
+{% endmacro %}
+
+{% macro chip(verdict) %}<span class="chip {{ verdict|replace(' ', '-') }}">{{ verdict }}</span>{% endmacro %}
+
+{% macro stat_head() %}
+<thead><tr><th></th><th class="r">Maps</th><th class="r">Wins</th><th class="r">Win rate</th><th class="r">95% interval</th><th class="r">Round diff</th></tr></thead>
+{% endmacro %}
+
+{% macro stat_row(label, s) %}
+<tr>
+  <th scope="row">{{ label }}</th>
+  <td class="r">{{ s.n }}</td>
+  <td class="r">{{ s.wins }}</td>
+  <td class="r">{{ s.win_rate_pct|pct }}</td>
+  <td class="r">{% if s.n %}{{ s.ci_low_pct|pct }} to {{ s.ci_high_pct|pct }}{% else %}n/a{% endif %}</td>
+  <td class="r">{{ s.avg_round_diff|signed(2) }}</td>
+</tr>
+{% endmacro %}

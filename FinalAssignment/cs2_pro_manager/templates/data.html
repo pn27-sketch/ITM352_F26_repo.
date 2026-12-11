@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, icon, alert, stat, page_head %}
+{% block title %}Data and imports{% endblock %}
+{% block content %}
+{% call page_head('Data and imports', 'Bring in match results and roster changes, and export what you have.') %}{% endcall %}
+
+{% if error %}{{ alert('error', error) }}{% endif %}
+{% for n in notes %}{{ alert('info', n) }}{% endfor %}
+{% for r in results %}
+  <div class="card" role="status">
+    <p><strong>{{ r.kind|capitalize }}:</strong> read {{ r.rows_read }} rows, added {{ r.inserted }}, skipped {{ r.duplicates }} already stored, rejected {{ r.rejected }}.</p>
+    {% if r.errors %}<ul class="result-list">{% for e in r.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+{% endfor %}
+
+<div class="stats">
+  {{ stat('Maps', '{:,}'.format(counts.maps)) }}
+  {{ stat('Teams', '{:,}'.format(counts.teams)) }}
+  {{ stat('Roster changes', '{:,}'.format(counts.roster_changes)) }}
+  {{ stat('Date range', (counts.first_date ~ ' to ' ~ counts.last_date) if counts.first_date else 'No data yet', cls='date') }}
+</div>
+<p class="sr-only">In the database now: {{ counts.maps }} maps, {{ counts.teams }} teams, {{ counts.roster_changes }} roster changes.</p>
+<div class="actions after-stats">
+  <a class="btn" href="{{ url_for('export', kind='maps') }}">{{ icon('download') }} Download map results (CSV)</a>
+  <a class="btn" href="{{ url_for('export', kind='roster') }}">{{ icon('download') }} Download roster changes (CSV)</a>
+</div>
+
+{% if current_user.role == 'admin' %}
+<section class="card">
+  <div class="card-head"><div><h2>Pull pro matches and roster changes from the Cito API</h2>
+    <p class="hint">Finished matches with per-map scores, plus roster changes, for the teams you name.</p></div>
+    {% if cito_ready %}<span class="pill ok">{{ icon('check') }} Connected</span>{% else %}<span class="pill off">Not connected</span>{% endif %}</div>
+  {% if cito_ready %}
+  <form method="post" action="{{ url_for('data_cito') }}" data-busy="Syncing...">
+    {{ csrf() }}
+    <div class="form-grid">
+      <label class="field">Teams <input name="teams" required maxlength="300" placeholder="vitality, mouz, g2"><small>Names or slugs, separated by commas. Up to 8.</small></label>
+      <label class="field">Days back <input type="number" name="days" min="1" max="90" value="30"><small>1 to 90</small></label>
+      <label class="field">Request budget <input type="number" name="max_requests" min="1" max="100" value="25"><small>One credit per request</small></label>
+    </div>
+    <div class="actions"><button class="btn primary">Sync from Cito</button>
+      <label class="check"><input type="checkbox" name="roster" value="yes" checked> Also fetch roster changes</label></div>
+  </form>
+  <p class="hint">The free plan allows 500 requests a month and only recent matches, so sync the few teams you care about and repeat now and then. Your database keeps everything it has already fetched.</p>
+  {% else %}
+  <p>Create an API key in your Cito dashboard, add it as <code>CITO_API_KEY</code> in your <code>.env</code> file, and restart the app. The key is never shown, stored or logged by this app.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><div><h2>Import a CSV</h2><p class="hint">Up to 2 MB, UTF-8. Rows with problems are rejected with a line number; good rows still import.</p></div></div>
+  <form method="post" action="{{ url_for('data_import') }}" enctype="multipart/form-data" data-busy="Importing...">
+    {{ csrf() }}
+    <div class="form-grid">
+      <label class="field">The file contains
+        <select name="kind"><option value="maps">Map results</option><option value="roster">Roster changes</option></select></label>
+      <label class="field">CSV file <input type="file" name="file" accept=".csv" required></label>
+    </div>
+    <div class="actions"><button class="btn primary">Import</button></div>
+  </form>
+  <p class="hint">Map results need the columns <code>match_id, played_on, map_name, team_a, team_b, score_a, score_b</code> (optionally <code>event</code>). Dates look like 2026-03-14. Maps must be one of: {{ maps|join(', ') }}.</p>
+  <p class="hint">Roster changes need <code>team, changed_on, player_in, player_out</code>. Leave one of the players blank for a pure departure or signing.</p>
+</section>
+
+<section class="card">
+  <div class="card-head"><div><h2>Scrape roster changes from Liquipedia</h2><p class="hint">An optional second source, limited to one request every 30 seconds and cached for 24 hours.</p></div>
+    {% if scraper_ready %}<span class="pill ok">{{ icon('check') }} Enabled</span>{% else %}<span class="pill off">Not enabled</span>{% endif %}</div>
+  {% if scraper_ready %}
+  <form method="post" action="{{ url_for('data_scrape') }}" data-busy="Fetching...">
+    {{ csrf() }}
+    <div class="form-grid">
+      <label class="field">Team name as it appears on the page <input name="team_name" required maxlength="80"></label>
+      <label class="field">Liquipedia page title <input name="page_title" required maxlength="80" placeholder="Team_Name"></label>
+    </div>
+    <div class="actions"><button class="btn">Fetch roster changes</button></div>
+  </form>
+  {% else %}
+  <p>Scraping is switched off. Add <code>CS2PM_SCRAPER_CONTACT=your email</code> to your <code>.env</code> file and restart. Liquipedia requires an identifying contact in every request.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><div><h2>Delete everything</h2><p class="hint">Removes all teams, maps and roster changes. Accounts are not affected.</p></div></div>
+  <form method="post" action="{{ url_for('data_clear') }}">
+    {{ csrf() }}
+    <div class="actions"><label class="check"><input type="checkbox" name="confirm" value="yes"> I understand this removes all data</label>
+      <button class="btn danger">Delete all data</button></div>
+  </form>
+</section>
+{% else %}
+  {{ alert('info', 'You have view-only access. An admin can import data, sync from the Cito API, and delete data. You can still download the CSV files above.') }}
+{% endif %}
+{% endblock %}
