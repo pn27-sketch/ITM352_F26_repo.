@@ -55,6 +55,7 @@ def load_changes(conn):
 # ---------------------------------------------------------------- statistics
 def wilson_interval(wins, n, z=config.CI_Z):
     """Wilson score interval for a proportion; behaves well with small n."""
+    assert 0 <= wins <= n, f"wins ({wins}) must be between 0 and n ({n})"   # internal invariant, not user input
     if n == 0:
         return (0.0, 1.0)
     p = wins / n
@@ -66,8 +67,10 @@ def wilson_interval(wins, n, z=config.CI_Z):
 
 def two_proportion_p(wins1, n1, wins2, n2):
     """Two-sided p-value for 'the two win rates differ' (pooled z-test)."""
+    assert 0 <= wins1 <= n1 and 0 <= wins2 <= n2, "wins cannot exceed maps played"
     if n1 == 0 or n2 == 0:
         return None
+    # Under "no real difference" both periods share one win rate, so the standard error uses the pooled rate.
     pooled = (wins1 + wins2) / (n1 + n2)
     se = math.sqrt(pooled * (1 - pooled) * (1 / n1 + 1 / n2))
     if se == 0:
@@ -79,6 +82,7 @@ def two_proportion_p(wins1, n1, wins2, n2):
 def summarize(df):
     """Maps played, wins, win rate with 95% interval, and average round difference."""
     n = len(df)
+    assert df["won"].isin([0, 1]).all(), "'won' must be 0 or 1"
     if n == 0:
         return {"n": 0, "wins": 0, "win_rate_pct": None, "ci_low_pct": None,
                 "ci_high_pct": None, "avg_round_diff": None}
@@ -102,6 +106,7 @@ def last_change_before(changes_df, team, as_of):
 
 def roster_impact(long_df, changes_df, team, change_date, window=config.DEFAULT_WINDOW):
     """Compare a team's last `window` maps before a roster change with its first `window` after."""
+    assert window > 0, "the comparison window must be positive"
     cd = pd.Timestamp(change_date)
     team_maps = long_df[long_df["team"] == team].sort_values(["played_on", "match_id"])
     before = team_maps[team_maps["played_on"] < cd].tail(window)
@@ -112,6 +117,8 @@ def roster_impact(long_df, changes_df, team, change_date, window=config.DEFAULT_
     if sb["n"] and sa["n"]:
         p_value = two_proportion_p(sa["wins"], sa["n"], sb["wins"], sb["n"])
 
+    # Verdict thresholds: p < 0.05 is the usual bar for "unlikely to be chance"; p < 0.20 flags a lead worth
+    # watching without calling it a finding. Below MIN_SAMPLE maps on either side no verdict is honest.
     smallest = min(sb["n"], sa["n"])
     if smallest < config.MIN_SAMPLE:
         verdict = "insufficient data"
@@ -171,10 +178,16 @@ def rolling_form(long_df, team, window=10):
 
 
 # ---------------------------------------------------------------- scouting
-def map_breakdown(df):
-    """Maps played / won / win rate for every map in the pool (zeros if never played)."""
+def map_breakdown(df, retired=False):
+    """Maps played / won / win rate for every map in the active pool (zeros if never played).
+
+    With retired=True, maps that left the pool but appear in the data are listed after the active ones.
+    """
+    maps = list(config.ACTIVE_POOL)
+    if retired:
+        maps += sorted(m for m in set(df["map_name"]) if m not in maps)
     grouped = df.groupby("map_name")["won"].agg(n="count", wins="sum")
-    grouped = grouped.reindex(list(config.MAP_POOL), fill_value=0).astype(int)
+    grouped = grouped.reindex(maps, fill_value=0).astype(int)
     grouped["win_rate_pct"] = [round(100 * w / n, 1) if n else None
                                for w, n in zip(grouped["wins"], grouped["n"])]
     return grouped.reset_index()
@@ -188,6 +201,25 @@ def _none_if_nan(value):
 def _shrunk(wins, n, k=4):
     """Pull small samples toward 50% so 2-for-2 does not look like a 100% map."""
     return (wins + k / 2) / (n + k)
+
+
+def _recommend(edges, maps_played):
+    """Choose picks and bans, but only from enough evidence.
+
+    Nothing is recommended if either team has fewer than MIN_SAMPLE maps in the period, and a map is only
+    eligible when both teams have at least MAP_MIN_SAMPLE games on it. `edges` is sorted best-first.
+    """
+    thin = [f"{team} has {n} maps" for team, n in maps_played.items() if n < config.MIN_SAMPLE]
+    if thin:
+        reason = ("Not enough data to recommend picks or bans: " + "; ".join(thin)
+                  + f" (at least {config.MIN_SAMPLE} are needed).")
+        return {"available": False, "reason": reason, "picks": [], "bans": []}
+    eligible = [e for e in edges if not e["low_sample"]]
+    picks = [e["map"] for e in eligible if e["edge_pts"] > 0][:2]
+    bans = [e["map"] for e in reversed(eligible) if e["edge_pts"] < 0][:2]
+    reason = "" if picks or bans else (f"No map has at least {config.MAP_MIN_SAMPLE} games for both teams "
+                                       "with a clear edge, so nothing is recommended.")
+    return {"available": True, "reason": reason, "picks": picks, "bans": bans}
 
 
 def scouting(long_df, changes_df, team_a, team_b, since_last_change=True, as_of=None):
@@ -206,6 +238,8 @@ def scouting(long_df, changes_df, team_a, team_b, since_last_change=True, as_of=
             flags.append(f"No maps found for {team} in the selected period.")
         frames[team], starts[team] = df, start
 
+    # The edge is a difference of shrunken win rates (see _shrunk), so a map one team has barely played
+    # cannot produce a huge edge from two lucky games.
     edges = []
     mb_a, mb_b = map_breakdown(frames[team_a]), map_breakdown(frames[team_b])
     for (_, ra), (_, rb) in zip(mb_a.iterrows(), mb_b.iterrows()):
@@ -217,8 +251,8 @@ def scouting(long_df, changes_df, team_a, team_b, since_last_change=True, as_of=
             "edge_pts": round(edge, 1),
             "low_sample": bool(min(ra["n"], rb["n"]) < config.MAP_MIN_SAMPLE)})
     edges.sort(key=lambda e: e["edge_pts"], reverse=True)
-    picks = [e["map"] for e in edges if e["edge_pts"] > 0][:2]
-    bans = [e["map"] for e in reversed(edges) if e["edge_pts"] < 0][:2]
+    recommendation = _recommend(edges, {team_a: len(frames[team_a]), team_b: len(frames[team_b])})
+    picks, bans = recommendation.pop("picks"), recommendation.pop("bans")
 
     direct = long_df[(long_df["team"] == team_a) & (long_df["opponent"] == team_b)
                      & (long_df["played_on"] <= as_of)]
@@ -231,7 +265,7 @@ def scouting(long_df, changes_df, team_a, team_b, since_last_change=True, as_of=
         "since_last_change": since_last_change,
         "a_form": {**summarize(frames[team_a]), "since": _day(starts[team_a])},
         "b_form": {**summarize(frames[team_b]), "since": _day(starts[team_b])},
-        "head_to_head": h2h, "map_edges": edges,
+        "head_to_head": h2h, "map_edges": edges, "recommendation": recommendation,
         "recommended_picks": picks, "recommended_bans": bans, "flags": flags,
         "ci_level_pct": config.CI_LEVEL_PCT, "min_sample": config.MIN_SAMPLE,
         "map_min_sample": config.MAP_MIN_SAMPLE,

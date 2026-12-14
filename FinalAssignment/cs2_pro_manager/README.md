@@ -18,13 +18,26 @@ python app.py                      # open http://127.0.0.1:5000 and log in
 
 Everything except the login page needs an account. There is no sign-up page on purpose: accounts are made with `manage.py`.
 Roles: **admin** can import, sync, scrape, delete and use the AI writer; **viewer** can only look and download CSVs.
-Other commands: `python manage.py list-users`, `set-password NAME`, `delete-user NAME`.
+Other commands: `list-users`, `set-password NAME`, `delete-user NAME`, `backup`, `list-duplicate-teams`, `merge-teams KEEP DROP`, and `convert-csv` (reshape another dataset for import). Run `python manage.py --help` for details.
 
 Then log in as an admin and open **Data and imports** to add data (see below). Once it has data, try:
 
 1. **Scout an opponent**: pick your team and a rival for a map pick and ban suggestion, then **Write a verified report**.
 2. **Roster impact**: pick a team and one of its roster changes to see whether results really moved, with a plain verdict.
 3. **Teams**: browse every team, its form, roster changes and map record.
+
+## Documentation
+
+| Document | What it is |
+|---|---|
+| [`docs/proposal.md`](docs/proposal.md) | Purpose, the MIS problem, existing tools, risks |
+| [`docs/requirements.md`](docs/requirements.md) | Numbered requirements with the code and tests that satisfy each |
+| [`docs/design.md`](docs/design.md) | Libraries, architecture, data model, functions, security, decisions |
+| [`docs/test-plan.md`](docs/test-plan.md) | Test strategy, 201 automated tests, manual and classmate testing, performance |
+| [`docs/user-guide.md`](docs/user-guide.md) | Install, accounts, data, every page, troubleshooting |
+| [`docs/stretch-goal.md`](docs/stretch-goal.md) | The stretch goal, why it goes beyond the course, and where it is tested |
+| [`docs/demo-script.md`](docs/demo-script.md) | A timed demo script and checklist |
+| [`AI_USE.md`](AI_USE.md) | Where AI was used, what I did, and how I checked it |
 
 ## Adding data
 
@@ -37,7 +50,7 @@ Use **Data and imports** to sync from the Cito API (set `CITO_API_KEY` first, se
 
 Rows with problems are rejected with a line number and reason; good rows still import. Re-importing a file is safe.
 Free historical datasets exist on Kaggle and GitHub; rename or reshape their columns to match the table above.
-The default map pool is Ancient, Anubis, Cache, Dust2, Inferno, Mirage, Nuke and Overpass. Valve rotates it, so change it with the `CS2PM_MAP_POOL` setting (in `.env`) or in `config.py`.
+Pick and ban suggestions use the **current** pool (since July 2026: Ancient, Anubis, Cache, Dust2, Inferno, Mirage, Nuke). Retired maps such as Overpass and Train are still accepted on import and still count toward form. Valve rotates the pool, so change it with `CS2PM_ACTIVE_POOL` and `CS2PM_MAP_POOL` in `.env`.
 
 ## Adding your API keys (the easy way: a `.env` file)
 
@@ -63,7 +76,7 @@ These can go in `.env` (above) or be set as environment variables **before** sta
 - **Cito API (recommended real-data source):** create a key in your Cito dashboard, set `CITO_API_KEY`, restart, then use **Pull pro matches and roster changes from the Cito API** on the Data page. Enter a few team names or slugs (for example `vitality, mouz`), a number of days, and a request budget. It fetches finished matches with per-map scores and roster changes (transfers). Docs: https://citoapi.com/docs/api/cs2/ . Notes:
   - The free plan is 500 requests a month and only covers recent matches (about 30 days), so sync only the teams you need. Each sync stops at its request budget and imports what it has. Your local database keeps everything, so history builds up if you sync regularly.
   - Roster-impact needs about 10 or more maps on each side of a change, so with a short history it will often say "insufficient data". That is the tool working as intended.
-  - If recent matches use a map that is not in your pool (for example Train), rows for it are rejected and the page tells you which. Set `CS2PM_MAP_POOL="Ancient,Anubis,Cache,Dust2,Inferno,Mirage,Nuke,Overpass,Train"` (your list) and sync again.
+  - If a result uses a map that is not accepted (for example Vertigo), rows for it are rejected and the page tells you which. Add it to `CS2PM_MAP_POOL` and sync again.
   - Never paste your key into chat, code or screenshots. If it leaks, revoke it in the Cito dashboard.
 - **AI writer:** also run `pip install anthropic`. A checkbox appears next to "Write a verified report". Without it, a built-in template writes the report. Either way, every number is checked against the computed statistics. Change the model with `CS2PM_MODEL`.
 - **Scraping:** read https://liquipedia.net/api-terms-of-use first. The scraper identifies itself with your email, waits 30 seconds between live requests, and caches pages for 24 hours.
@@ -88,10 +101,12 @@ cs2pm/report.py       template + optional LLM writer, with retry and fallback
 cs2pm/verify.py       checks every number in a report against the computed facts
 cs2pm/auth.py         accounts, password hashing, server-side sessions, lockout
 cs2pm/cito.py         Cito API client (budgeted) and response mappers
-manage.py             create and manage accounts from the terminal
+manage.py             accounts, backup, duplicate-team merge, CSV converter
 cs2pm/scraper.py      polite Liquipedia scraper
 templates/, static/   HTML and CSS
-tests/                176 tests, using a synthetic league in tests/league.py (never loaded by the site)
+tests/                201 tests, using a synthetic league in tests/league.py (never loaded by the site)
+docs/                 proposal, requirements, design, test plan, user guide, stretch goal, demo script
+AI_USE.md             what AI generated, what I decided, how it was checked
 ```
 
 ## Known limits (read before you submit or rely on it)

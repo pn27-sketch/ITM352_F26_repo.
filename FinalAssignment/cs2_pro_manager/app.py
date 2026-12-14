@@ -105,9 +105,10 @@ def create_app(overrides=None):
         name = arg(key)
         if not name:
             raise ValidationError("Choose a team.", {"field": key})
-        if not conn().execute("SELECT 1 FROM teams WHERE name = ?", (name,)).fetchone():
+        team = db.find_team(conn(), name)          # any capitalisation works; the stored spelling is returned
+        if team is None:
             raise NotFoundError(f"No team named '{name}' in the database.")
-        return name
+        return team[1]
 
     def int_arg(key, default, lo, hi):
         raw = arg(key)
@@ -204,9 +205,9 @@ def create_app(overrides=None):
             "name": name, "all": analysis.summarize(all_maps), "since": analysis.summarize(since),
             "last_change": None if last is None else last.date().isoformat(),
             "changes": t_changes.assign(day=t_changes["changed_on"].dt.date.astype(str)).to_dict("records"),
-            "chart": charts.form_chart(form, list(t_changes["changed_on"]), title=f"{name}: recent form"),
+            "chart": charts.form_chart(form, list(t_changes["changed_on"])),
             "maps": [{**m, "win_rate_pct": analysis._none_if_nan(m["win_rate_pct"])}
-                     for m in analysis.map_breakdown(since).to_dict("records")]}, rows=None)
+                     for m in analysis.map_breakdown(since, retired=True).to_dict("records")]}, rows=None)
 
     @app.get("/impact")
     def impact():
@@ -227,7 +228,7 @@ def create_app(overrides=None):
         focus = pd.Timestamp(day)
         charts_ = {
             "timeline": charts.form_chart(analysis.rolling_form(long_df, name), list(t_changes["changed_on"]),
-                                          focus_date=focus, title=f"{name}: form around the change"),
+                                          focus_date=focus),
             "bars": charts.impact_chart(result)}
         return page("impact.html", team_name=name, changes=listing, result=result,
                     charts=charts_, window=window, day=day)
@@ -279,7 +280,7 @@ def create_app(overrides=None):
         return page("data.html", results=results or [], error=error, notes=notes or [],
                     scraper_ready=bool(config.SCRAPER_CONTACT), cito_ready=bool(os.environ.get("CITO_API_KEY")),
                     ai_available=report.default_llm() is not None and g.user["role"] == "admin",
-                    maps=config.MAP_POOL), status
+                    maps=config.MAP_POOL, active_maps=config.ACTIVE_POOL), status
 
     @app.get("/data")
     def data():

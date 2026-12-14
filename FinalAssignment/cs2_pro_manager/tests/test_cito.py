@@ -65,7 +65,7 @@ class MapperTests(unittest.TestCase):
     def test_forfeited_maps_are_excluded_and_nested_score_shape_is_accepted(self):
         m = self.matches["cs2-match-2400500"]
         rows, skipped = cito.match_to_rows(m, m["maps"])
-        self.assertEqual([(r["map_name"], r["score_a"], r["score_b"]) for r in rows], [("Cache", 13, 9), ("Train", 13, 5)])
+        self.assertEqual([(r["map_name"], r["score_a"], r["score_b"]) for r in rows], [("Cache", 13, 9), ("Vertigo", 13, 5)])
         self.assertEqual(skipped, 1)
 
     def test_transfers_map_to_in_and_out_rows_and_ignore_no_team_and_undated(self):
@@ -75,13 +75,6 @@ class MapperTests(unittest.TestCase):
                                ("Diamant", "2026-11-11", "excien", ""),
                                ("ex-UPGRADE", "2026-11-11", "synyx", ""),
                                ("Butterfly", "2026-11-11", "", "synyx")})
-
-    def test_roster_change_events_map_join_and_leave(self):
-        rows = cito.roster_changes_to_rows([
-            {"changeType": "join", "teamName": "Diamant", "playerName": "excien", "effectiveAt": "2026-11-11T12:44:24Z"},
-            {"changeType": "leave", "teamName": "Diamant", "playerName": "old", "effectiveAt": "2026-11-10T01:00:00Z"},
-            {"changeType": "mystery", "teamName": "Diamant", "playerName": "x", "effectiveAt": "2026-11-10T01:00:00Z"}])
-        self.assertEqual([(r["player_in"], r["player_out"]) for r in rows], [("excien", ""), ("", "old")])
 
 
 class ClientTests(unittest.TestCase):
@@ -167,7 +160,7 @@ class SyncTests(unittest.TestCase):
     def test_full_sync_stores_maps_and_roster_changes(self):
         report, session = self.run_sync(self.standard_routes())
         maps = self.conn.execute("SELECT map_name FROM map_results ORDER BY map_name").fetchall()
-        # 2 from match 1, 2 via the maps endpoint, Cache from match 3; Train is rejected (not in the default pool)
+        # 2 from match 1, 2 via the maps endpoint, Cache from match 3; Vertigo is rejected (not an accepted map)
         self.assertEqual({m[0] for m in maps}, {"Nuke", "Ancient", "Inferno", "Overpass", "Cache"})
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM roster_changes WHERE source='api'").fetchone()[0], 4)
         self.assertEqual(report.credits_remaining, 480)
@@ -179,7 +172,7 @@ class SyncTests(unittest.TestCase):
 
     def test_unknown_map_is_reported_with_the_fix(self):
         report, _ = self.run_sync(self.standard_routes())
-        self.assertTrue(any("Train" in n and "CS2PM_MAP_POOL" in n for n in report.notes))
+        self.assertTrue(any("Vertigo" in n and "CS2PM_MAP_POOL" in n for n in report.notes))
         self.assertFalse(any("Cache" in n for n in report.notes))
 
     def test_syncing_twice_does_not_duplicate(self):

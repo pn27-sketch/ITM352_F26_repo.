@@ -58,7 +58,7 @@
     </div>
     <div class="actions"><button class="btn primary">Import</button></div>
   </form>
-  <p class="hint">Map results need the columns <code>match_id, played_on, map_name, team_a, team_b, score_a, score_b</code> (optionally <code>event</code>). Dates look like 2026-03-14. Maps must be one of: {{ maps|join(', ') }}.</p>
+  <p class="hint">Map results need the columns <code>match_id, played_on, map_name, team_a, team_b, score_a, score_b</code> (optionally <code>event</code>). Dates look like 2026-03-14. Maps must be one of: {{ maps|join(', ') }}. Pick and ban suggestions use only the current pool: {{ active_maps|join(', ') }}.</p>
   <p class="hint">Roster changes need <code>team, changed_on, player_in, player_out</code>. Leave one of the players blank for a pure departure or signing.</p>
 </section>
 

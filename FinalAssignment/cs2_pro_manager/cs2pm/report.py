@@ -88,6 +88,8 @@ def _scout_text(f):
         paras.append(f"Maps to pick for {a}: " + "; ".join(describe(m) for m in f["recommended_picks"]) + ".")
     if f["recommended_bans"]:
         paras.append(f"Maps to ban for {a}: " + "; ".join(describe(m) for m in f["recommended_bans"]) + ".")
+    if f["recommendation"]["reason"]:
+        paras.append(f["recommendation"]["reason"])
     paras.append("An edge compares the two teams' win rates on a map after pulling small samples "
                  f"toward an even split, so a map with fewer than {f['map_min_sample']} games for either team "
                  "is marked as thin data and should be treated as a guess.")

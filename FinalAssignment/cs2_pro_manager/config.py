@@ -39,16 +39,22 @@ load_dotenv(BASE_DIR / ".env")      # must run before the settings below read th
 
 DB_PATH = Path(os.environ.get("CS2PM_DB", BASE_DIR / "instance" / "cs2pm.db"))
 
-# If unset, app.py generates a random key at startup (sessions reset on restart).
+# If unset, a random key is created once and saved to instance/secret_key so logins survive restarts.
 SECRET_KEY = os.environ.get("CS2PM_SECRET_KEY")
 
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024      # reject CSV uploads larger than 2 MB
 MAX_IMPORT_ROWS = 50_000
 
-# The active-duty pool changes over time, so it is configuration, not schema.
-# Override without editing code:  CS2PM_MAP_POOL="Ancient,Anubis,Cache,Dust2,Inferno,Mirage,Nuke,Overpass,Train"
-_DEFAULT_POOL = "Ancient,Anubis,Cache,Dust2,Inferno,Mirage,Nuke"
-MAP_POOL = tuple(m.strip() for m in os.environ.get("CS2PM_MAP_POOL", _DEFAULT_POOL).split(",") if m.strip())
+# Valve rotates the competitive pool, so both lists are configuration, not schema.
+#   ACTIVE_POOL: the maps in play now. Charts and pick/ban suggestions use only these.
+#   MAP_POOL:    every map accepted when importing results, including retired ones, so older data still loads.
+# Pool since Premier Season 5 (8 July 2026): Cache replaced Overpass. Override with CS2PM_ACTIVE_POOL / CS2PM_MAP_POOL.
+_DEFAULT_ACTIVE = "Ancient,Anubis,Cache,Dust2,Inferno,Mirage,Nuke"
+_DEFAULT_HISTORY = "Ancient,Anubis,Cache,Dust2,Inferno,Mirage,Nuke,Overpass,Train"
+_csv = lambda name, default: tuple(m.strip() for m in os.environ.get(name, default).split(",") if m.strip())
+ACTIVE_POOL = _csv("CS2PM_ACTIVE_POOL", _DEFAULT_ACTIVE)
+MAP_POOL = _csv("CS2PM_MAP_POOL", _DEFAULT_HISTORY)
+MAP_POOL += tuple(m for m in ACTIVE_POOL if m not in MAP_POOL)      # an active map must always be importable
 
 # Statistics settings
 DEFAULT_WINDOW = 30      # maps compared before / after a roster change

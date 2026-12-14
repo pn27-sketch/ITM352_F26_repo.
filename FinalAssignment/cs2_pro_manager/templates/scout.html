@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import select_team, csrf, stat_row, stat_head, flags, icon, page_head %}
+{% from "_macros.html" import select_team, csrf, stat_row, stat_head, flags, alert, icon, page_head %}
 {% block title %}Scout an opponent{% endblock %}
 {% block content %}
 {% call page_head('Scout an opponent', 'Compare two teams and get a map pick and ban suggestion.') %}{% endcall %}
@@ -23,12 +23,17 @@
   <section class="card">
     <div class="card-head"><div><h2>Map veto suggestion for {{ result.team_a }}</h2>
       <p class="hint">Against {{ result.team_b }}, using {{ 'maps since each team\'s latest roster change' if scope == 'latest' else 'all maps' }}.</p></div></div>
+    {% if not result.recommendation.available %}
+      {{ alert('warn', result.recommendation.reason) }}
+    {% else %}
     <div class="decision">
       <div class="col pick"><span class="label"><strong>Pick:</strong> maps where you have the edge</span>
         <div class="maps">{% for m in result.recommended_picks %}<span class="pill pick">{{ m }}</span>{% else %}<span class="muted">No map clearly favors us</span>{% endfor %}</div></div>
       <div class="col ban"><span class="label"><strong>Ban:</strong> maps where they have the edge</span>
         <div class="maps">{% for m in result.recommended_bans %}<span class="pill ban">{{ m }}</span>{% else %}<span class="muted">No map clearly favors them</span>{% endfor %}</div></div>
     </div>
+    {% if result.recommendation.reason %}<p class="hint">{{ result.recommendation.reason }}</p>{% endif %}
+    {% endif %}
   </section>
 
   <section class="card">

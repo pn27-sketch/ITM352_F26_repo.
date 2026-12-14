@@ -159,21 +159,6 @@ def transfers_to_rows(transfers):
     return rows
 
 
-def roster_changes_to_rows(changes):
-    """Convert /roster-changes/recent records (join/leave events) to roster-change rows."""
-    rows = []
-    for c in changes:
-        player, team = (c.get("playerName") or "").strip(), c.get("teamName")
-        day, kind = str(c.get("effectiveAt") or "")[:10], str(c.get("changeType") or "").lower()
-        if not (player and team and day):
-            continue
-        if kind == "join":
-            rows.append({"team": team, "changed_on": day, "player_in": player, "player_out": ""})
-        elif kind in ("leave", "left"):
-            rows.append({"team": team, "changed_on": day, "player_in": "", "player_out": player})
-    return rows
-
-
 # ---------------------------------------------------------------- orchestration
 @dataclass
 class SyncReport:

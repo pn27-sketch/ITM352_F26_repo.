@@ -18,6 +18,7 @@ from cs2pm.errors import ValidationError
 MAP_COLUMNS = ["match_id", "played_on", "map_name", "team_a", "team_b", "score_a", "score_b"]
 ROSTER_COLUMNS = ["team", "changed_on", "player_in", "player_out"]
 MAX_ERRORS_SHOWN = 25
+MAX_TEAM_NAME = 80                 # matches the CHECK on teams.name in the schema
 
 
 @dataclass
@@ -82,6 +83,8 @@ def validate_map_row(row):
         raise ValueError("match_id, team_a and team_b cannot be empty")
     if team_a.lower() == team_b.lower():
         raise ValueError("team_a and team_b must be different teams")
+    if max(len(team_a), len(team_b)) > MAX_TEAM_NAME:
+        raise ValueError(f"team names can be at most {MAX_TEAM_NAME} characters")
     try:
         score_a, score_b = int(row["score_a"]), int(row["score_b"])
     except ValueError as exc:
@@ -128,6 +131,8 @@ def import_roster_csv(conn, data, source="csv"):
             team, p_in, p_out = _clean(row["team"]), _clean(row["player_in"]), _clean(row["player_out"])
             if not team:
                 raise ValueError("team cannot be empty")
+            if len(team) > MAX_TEAM_NAME:
+                raise ValueError(f"team names can be at most {MAX_TEAM_NAME} characters")
             if not p_in and not p_out:
                 raise ValueError("give a player_in, a player_out, or both")
             good.append((team, _parse_date(row["changed_on"]), p_in, p_out))
@@ -168,3 +173,31 @@ def export_roster_csv(conn):
     for col in ("team", "player_in", "player_out"):
         df[col] = df[col].map(_safe_cell)
     return df.to_csv(index=False)
+
+
+def convert_map_csv(df, columns, date_format=None):
+    """Reshape another dataset (one row per map) into this app's map-result CSV format.
+
+    `columns` maps our names to the source's column names, for example
+    {"played_on": "date", "map_name": "map", "team_a": "team1", "team_b": "team2",
+     "score_a": "score1", "score_b": "score2"}; "match_id" and "event" are optional.
+    Returns (converted DataFrame, number of rows dropped for an unreadable date or missing value).
+    """
+    required = ["played_on", "map_name", "team_a", "team_b", "score_a", "score_b"]
+    missing = [name for name in required if not columns.get(name)]
+    if missing:
+        raise ValidationError("Say which source column holds: " + ", ".join(missing))
+    absent = [src for src in columns.values() if src and src not in df.columns]
+    if absent:
+        raise ValidationError("These columns are not in the file: " + ", ".join(absent),
+                              {"available": list(df.columns)})
+    out = pd.DataFrame({name: df[src] for name, src in columns.items() if src})
+    dates = pd.to_datetime(out["played_on"], format=date_format, errors="coerce")
+    keep = dates.notna() & out[required].replace("", pd.NA).notna().all(axis=1)
+    out = out[keep].copy()
+    out["played_on"] = dates[keep].dt.strftime("%Y-%m-%d")
+    if "match_id" not in out.columns:      # (match, map) must be unique, so build a match id from what identifies a match
+        out["match_id"] = (out["played_on"] + "-" + out["team_a"].str.strip() + "-" + out["team_b"].str.strip()).str.slice(0, 40)
+    if "event" not in out.columns:
+        out["event"] = ""
+    return out[MAP_COLUMNS + ["event"]], int((~keep).sum())

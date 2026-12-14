@@ -28,7 +28,7 @@ def _style(ax):
     ax.set_axisbelow(True)
 
 
-def form_chart(form_df, change_dates, focus_date=None, title=""):
+def form_chart(form_df, change_dates, focus_date=None):
     """Rolling win rate over time with a marker for each roster change."""
     fig = Figure(figsize=(9, 3.4))
     ax = fig.subplots()
@@ -50,7 +50,6 @@ def form_chart(form_df, change_dates, focus_date=None, title=""):
     ax.axhline(50, color=MUTED, lw=0.8, ls="--")
     ax.set_ylim(0, 100)
     ax.set_ylabel("Win rate, last 10 maps (%)", color=MUTED, fontsize=9)
-    # The page's card heading acts as the chart title, so none is drawn inside the image.
     fig.autofmt_xdate()
     return _encode(fig)
 

@@ -47,9 +47,12 @@ class MapImportTests(unittest.TestCase):
         importers.import_maps_csv(self.conn, csv("M1,2026-03-14,dust2,Alpha,Beta,13,7"))
         self.assertEqual(self.conn.execute("SELECT map_name FROM map_results").fetchone()[0], "Dust2")
 
-    def test_cache_is_in_the_default_map_pool_and_is_accepted(self):
+    def test_default_pools_match_the_current_veto_pool_and_keep_history_importable(self):
         import config
-        self.assertIn("Cache", config._DEFAULT_POOL.split(","))
+        active, history = config._DEFAULT_ACTIVE.split(","), config._DEFAULT_HISTORY.split(",")
+        self.assertEqual(sorted(active), ["Ancient", "Anubis", "Cache", "Dust2", "Inferno", "Mirage", "Nuke"])
+        self.assertNotIn("Overpass", active)                       # removed from Active Duty on 2026-07-08
+        self.assertTrue({"Overpass", "Train"} <= set(history) and set(active) <= set(history))
         r = importers.import_maps_csv(self.conn, csv("M1,2026-03-14,cache,Alpha,Beta,13,7"))
         self.assertEqual((r.inserted, r.rejected), (1, 0))
         self.assertEqual(self.conn.execute("SELECT map_name FROM map_results").fetchone()[0], "Cache")

@@ -7,8 +7,15 @@ Invariants (never false in any row):
   * a roster change has at least one player in or out, from a known source
 Map names are validated in the importer (not CHECK) because the map pool changes.
 """
+import logging
+import os
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
+
+from cs2pm.errors import ValidationError
+
+logger = logging.getLogger(__name__)
 
 ROSTER_DDL = """
 CREATE TABLE IF NOT EXISTS roster_changes (
@@ -94,7 +101,20 @@ def connect(path):
 def init_db(conn):
     conn.executescript(SCHEMA)
     _allow_api_source(conn)
+    _enforce_unique_team_names(conn)
     conn.commit()
+
+
+def _enforce_unique_team_names(conn):
+    """'MOUZ' and 'Mouz' must be one team. An index (not a column change) also protects old databases.
+
+    If an old database already holds case-variant duplicates the index cannot be built; the app still
+    starts, and `python manage.py list-duplicate-teams` / `merge-teams` fixes them.
+    """
+    try:
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_teams_name_nocase ON teams(name COLLATE NOCASE)")
+    except sqlite3.IntegrityError:
+        logger.warning("Duplicate team names that differ only by case exist; run: python manage.py list-duplicate-teams")
 
 
 def _allow_api_source(conn):
@@ -116,9 +136,67 @@ def _allow_api_source(conn):
 
 
 def get_or_create_team(conn, name):
-    """Return the team_id for `name`, creating the team if needed."""
-    conn.execute("INSERT OR IGNORE INTO teams(name) VALUES (?)", (name,))
-    return conn.execute("SELECT team_id FROM teams WHERE name = ?", (name,)).fetchone()[0]
+    """Return the team_id for `name`, ignoring case, creating the team (with this spelling) if needed."""
+    row = conn.execute("SELECT team_id FROM teams WHERE name = ? COLLATE NOCASE ORDER BY team_id LIMIT 1",
+                       (name,)).fetchone()
+    if row:
+        return row[0]
+    return conn.execute("INSERT INTO teams(name) VALUES (?)", (name,)).lastrowid
+
+
+def find_team(conn, name):
+    """Return (team_id, stored_name) for a name typed in any case, or None."""
+    row = conn.execute("SELECT team_id, name FROM teams WHERE name = ? COLLATE NOCASE ORDER BY team_id LIMIT 1",
+                       (name,)).fetchone()
+    return None if row is None else (row[0], row[1])
+
+
+def _resolve_exact_first(conn, name):
+    """Prefer the exact spelling, so 'MOUZ' and 'Mouz' can be told apart when both exist."""
+    row = conn.execute("SELECT team_id, name FROM teams WHERE name = ?", (name,)).fetchone()
+    return (row[0], row[1]) if row else find_team(conn, name)
+
+
+def find_name_duplicates(conn):
+    """Groups of team names that differ only by case, for example [['MOUZ', 'Mouz']]."""
+    rows = conn.execute("SELECT group_concat(name, '|') FROM teams GROUP BY lower(name) HAVING COUNT(*) > 1")
+    return [r[0].split("|") for r in rows]
+
+
+def merge_teams(conn, keep, drop):
+    """Fold team `drop` into team `keep`: its maps and roster changes move over, then it is deleted."""
+    kept, dropped = _resolve_exact_first(conn, keep), _resolve_exact_first(conn, drop)
+    if kept is None or dropped is None:
+        raise ValidationError("Both team names must already exist.")
+    if kept[0] == dropped[0]:
+        raise ValidationError("Those names are the same team already.")
+    k, d = kept[0], dropped[0]
+    with conn:
+        # Maps between the two would become a team playing itself, which is a data error, so they go.
+        conn.execute("DELETE FROM map_results WHERE (team_a_id = ? AND team_b_id = ?) OR (team_a_id = ? AND team_b_id = ?)",
+                     (k, d, d, k))
+        conn.execute("UPDATE map_results SET team_a_id = ? WHERE team_a_id = ?", (k, d))
+        conn.execute("UPDATE map_results SET team_b_id = ? WHERE team_b_id = ?", (k, d))
+        conn.execute("UPDATE OR IGNORE roster_changes SET team_id = ? WHERE team_id = ?", (k, d))
+        conn.execute("DELETE FROM roster_changes WHERE team_id = ?", (d,))     # exact duplicates that were ignored
+        conn.execute("DELETE FROM teams WHERE team_id = ?", (d,))
+    return kept[1], dropped[1]
+
+
+def backup_database(src_path, dest_dir, now=None):
+    """Write a consistent copy of the database (SQLite's online backup) and return its path."""
+    now = now or datetime.now(timezone.utc)
+    dest_dir = Path(dest_dir)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / f"cs2pm-{now.strftime('%Y%m%d-%H%M%S')}.db"
+    source, target = sqlite3.connect(str(src_path)), sqlite3.connect(str(dest))
+    try:
+        source.backup(target)
+    finally:
+        target.close()
+        source.close()
+    os.chmod(dest, 0o600)               # the copy holds password hashes, so keep it private
+    return dest
 
 
 def team_names(conn):
